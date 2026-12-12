@@ -1,5 +1,4 @@
 // Приводить дані Shopify до ладу: назви опцій, розміри, кольори, опис і структуровані деталі.
-import sanitizeHtml from "sanitize-html";
 import { SIZES } from "../app/lib/format.js";
 
 const OPTION_NAMES = { size: "Розмір", sizes: "Розмір", color: "Колір", colour: "Колір", розмір: "Розмір", колір: "Колір" };
@@ -48,12 +47,21 @@ export function cleanOptions(options, variants) {
 }
 
 const escape = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const unescape = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: "\u00a0", ndash: "–", mdash: "—", laquo: "«", raquo: "»", hellip: "…", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“" };
+const decode = (s) => s.replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (m, e) => {
+  if (e[0] !== "#") return ENTITIES[e.toLowerCase()] ?? m;
+  const code = e[1].toLowerCase() === "x" ? parseInt(e.slice(2), 16) : Number(e.slice(1));
+  return code > 0 && code < 0x110000 ? String.fromCodePoint(code) : m;
+});
 
 // Абзаци з рядками. Жирний шрифт та обгортки з ChatGPT і WooCommerce відкидаємо.
-const toParagraphs = (html) => unescape(sanitizeHtml(html, { allowedTags: ["p", "div", "section", "br", "ul", "ol", "li", "h1", "h2", "h3", "h4", "h5", "h6"], allowedAttributes: {} }))
+// Результат — звичайний текст (React показує його як текст), тож досить прибрати теги, а блоки перетворити на абзаци.
+const toParagraphs = (html) => decode(String(html)
+  .replace(/<(script|style|template|textarea|noscript)\b[\s\S]*?<\/\1\s*>/gi, " ")
+  .replace(/<!--[\s\S]*?-->/g, " ")
   .replace(/\s+/g, " ")
-  .replace(/<br ?\/?>/g, "\n").replace(/<\/?(p|div|section|ul|ol|li|h\d)>/g, "\n\n")
+  .replace(/<br\b[^>]*>/gi, "\n").replace(/<\/?(p|div|section|ul|ol|li|h\d)\b[^>]*>/gi, "\n\n")
+  .replace(/<[^>]*>/g, ""))
   .split(/\n[ \n]*\n/)
   .map((p) => p.split("\n").map((l) => fixLetters(l.replace(/[\s ​]+/g, " ").replace(/ ([.,;:!])/g, "$1").trim())).filter(Boolean))
   .filter((p) => p.length);
