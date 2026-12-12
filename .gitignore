@@ -1,0 +1,10 @@
+node_modules
+build
+.react-router
+.vercel
+.data
+.env
+.env.*
+!.env.example
+*.csv
+.DS_Store
