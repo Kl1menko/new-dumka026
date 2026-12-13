@@ -9,6 +9,8 @@ const SUPABASE = process.env.SUPABASE_URL?.replace(/\/$/, "");
 const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const BUCKET = process.env.UPLOADS_BUCKET || "uploads";
 const remote = Boolean(SUPABASE && KEY);
+// Нові ключі (sb_secret_…) йдуть лише в apikey, старий service_role (JWT) — ще й у Authorization.
+export const storageHeaders = (key) => (key.startsWith("sb_") ? { apikey: key } : { apikey: key, Authorization: `Bearer ${key}` });
 export const MAX_UPLOAD = 15 * 1024 * 1024;
 const TYPES = { jpg: "image/jpeg", png: "image/png", webp: "image/webp" };
 
@@ -28,7 +30,7 @@ export async function saveUpload(bytes) {
   if (remote) {
     const res = await fetch(`${SUPABASE}/storage/v1/object/${BUCKET}/${name}`, {
       method: "POST", body: bytes,
-      headers: { Authorization: `Bearer ${KEY}`, apikey: KEY, "Content-Type": TYPES[type], "Cache-Control": "31536000" },
+      headers: { ...storageHeaders(KEY), "Content-Type": TYPES[type], "Cache-Control": "31536000" },
     });
     if (!res.ok) throw new Error(`Supabase Storage: ${res.status} ${await res.text()}`);
     return `/uploads/${name}`;

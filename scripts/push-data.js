@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { getDb } from "../app/lib/db.server.js";
 import { migrate } from "../app/lib/migrate.server.js";
+import { storageHeaders } from "../app/lib/uploads.server.js";
 
 if (!process.env.DATABASE_URL) throw new Error("Задайте DATABASE_URL бази Supabase у .env");
 const force = process.argv.includes("--force");
@@ -66,7 +67,7 @@ const dir = process.env.UPLOADS_DIR || ".data/uploads";
 const files = await readdir(dir).catch(() => []);
 if (files.length && !(SUPABASE && KEY)) console.warn(`Фото (${files.length}) не перенесено: задайте SUPABASE_URL і SUPABASE_SERVICE_ROLE_KEY.`);
 if (SUPABASE && KEY) {
-  const headers = { Authorization: `Bearer ${KEY}`, apikey: KEY };
+  const headers = storageHeaders(KEY);
   // Публічний кошик: фото товарів бачать усі. Якщо вже є — Supabase відповість помилкою, це нормально.
   await fetch(`${SUPABASE}/storage/v1/bucket`, { method: "POST", headers: { ...headers, "Content-Type": "application/json" },
     body: JSON.stringify({ id: BUCKET, name: BUCKET, public: true }) });

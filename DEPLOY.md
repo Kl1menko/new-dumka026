@@ -5,8 +5,10 @@
 ## 1. Supabase
 
 1. Створіть проєкт на supabase.com (регіон Frankfurt, eu-central-1 — найближче до України).
-2. **Project Settings → Database → Connection string → Transaction pooler** (порт 6543). Це `DATABASE_URL`.
-3. **Project Settings → API**: `Project URL` — це `SUPABASE_URL`, `service_role` key — це `SUPABASE_SERVICE_ROLE_KEY`.
+2. **Connect → Transaction pooler** (порт 6543). Це `DATABASE_URL`.
+   - Хост має бути `aws-…pooler.supabase.com`, а користувач `postgres.<id проєкту>`. Адреса `db.<id>.supabase.co` працює лише через IPv6, а Vercel його не підтримує.
+   - Пароль без квадратних дужок з шаблону; `@`, `#`, `/`, `?` у паролі записуються як `%40`, `%23`, `%2F`, `%3F`.
+3. **Project Settings → API**: `Project URL` — це `SUPABASE_URL`; **API Keys → Secret keys** (`sb_secret_…`, раніше `service_role`) — це `SUPABASE_SERVICE_ROLE_KEY`.
 
 ## 2. Перенести дані з комп'ютера
 
