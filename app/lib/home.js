@@ -28,10 +28,14 @@ export const slideOf = (s = {}) => ({
 });
 
 // Старі банери не мали цих полів: на всю ширину текст був білим унизу, у половинці по центру ліворуч.
+// Одне відео на банер; video_desk / video_phone — на яких екранах його показувати (галочки в адмінці).
+// Відео без галочок (старі записи) показуємо скрізь.
 export const bannerOf = (s = {}) => ({
   type: "collection", layout: "split", collection: "", image: "", image_mobile: "", video: "", text: "", title: "",
   align: s.layout === "wide" ? "bottom-left" : "center-left", tone: "dark", align_mobile: "bottom",
   text_en: "", title_en: "", ...s,
+  video_desk: s.video_desk ?? true,
+  video_phone: s.video_phone ?? true,
 });
 
 // Шоурум у «Магнусі», вул. Шпитальна, 1. Старі блоки шоуруму не мали карти, тепер показуємо її одразу.
@@ -48,7 +52,8 @@ const pick = (v, list, fallback) => (list.includes(v) ? v : fallback);
 // Свої сторінки (/collections/…) або повна https-адреса. javascript: та інше відкидаємо.
 export const isLink = (v) => /^\/(?!\/)[^\s"'<>\\]*$/.test(v) || /^https:\/\/[^\s"'<>\\]+$/.test(v);
 const lines = (v, count, max) => (Array.isArray(v) ? v : []).map((x) => text(x, max)).filter(Boolean).slice(0, count);
-const isVideo = (v) => /^https:\/\/[^\s"'<>\\]+$/.test(v);
+// Своє відео з адмінки (/uploads/<id>.mp4) або повна https-адреса.
+const isVideo = (v) => /^\/uploads\/[0-9a-f-]{36}\.mp4$/.test(v) || /^https:\/\/[^\s"'<>\\]+$/.test(v);
 
 // Однаковий запис для однакових об'єктів, хоч би в якому порядку йшли ключі.
 const canon = (v) => JSON.stringify(v, (_, x) => (x && typeof x === "object" && !Array.isArray(x)
@@ -59,7 +64,7 @@ function media(s, name, errors) {
   if (!out.image) errors.push(`${name}: додайте фото`);
   else if (!isPhoto(out.image)) errors.push(`${name}: неправильна адреса фото`);
   if (out.image_mobile && !isPhoto(out.image_mobile)) errors.push(`${name}: неправильна адреса фото для телефона`);
-  if (out.video && !isVideo(out.video)) errors.push(`${name}: відео має бути повною https-адресою`);
+  if (out.video && !isVideo(out.video)) errors.push(`${name}: неправильна адреса відео`);
   return out;
 }
 
@@ -92,7 +97,8 @@ export function validateHome(input, current, handles, looks = null) {
       const name = `Банер ${text(s.title, 40) || i + 1}`;
       const banner = {
         type: "collection", layout: pick(s.layout, Object.keys(LAYOUTS), "split"), collection: text(s.collection, 200),
-        ...media(s, name, errors), text: text(s.text, 200), title: text(s.title, 120),
+        ...media(s, name, errors), video_desk: s.video_desk !== false, video_phone: s.video_phone !== false,
+        text: text(s.text, 200), title: text(s.title, 120),
         align: pick(s.align, ALIGNS, "center-left"), tone: pick(s.tone, Object.keys(TONES), "dark"),
         align_mobile: pick(s.align_mobile, Object.keys(Y), "bottom"),
         text_en: text(s.text_en, 200), title_en: text(s.title_en, 120),

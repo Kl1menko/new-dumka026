@@ -2,11 +2,11 @@ import { useId, useState } from "react";
 import { ProductPicker } from "../../components/admin/product-picker.jsx";
 import { ImageField, ListArea, move, SaveBar, Segment, toLines, fromLines } from "../../components/admin/ui.jsx";
 import { data, Link, useFetcher } from "react-router";
-import { PhotoButton } from "../../components/admin/photos.jsx";
+import { PhotoButton, VideoButton } from "../../components/admin/photos.jsx";
 import { useUnsavedGuard } from "../../components/admin/unsaved.js";
 import { requireAdmin } from "../../lib/admin-auth.server.js";
 import { getHomeForm, saveHome } from "../../lib/admin-pages.server.js";
-import { collectionPath, imageUrl } from "../../lib/format.js";
+import { collectionPath, imageUrl, videoUrl } from "../../lib/format.js";
 import { ALIGNS, alignName, bannerOf, LAYOUTS, MAX_SLIDES, SECTION_NAMES, SHOWROOM_POINT, slideOf, TONES, Y } from "../../lib/home.js";
 import { parsePoint } from "../../lib/map.js";
 import { translator } from "../../lib/i18n.js";
@@ -193,6 +193,7 @@ function BannerEditor({ banner: s, onChange, collections, upload }) {
             : <p className="hint">На телефоні текст іде під фото.</p>}
         </Screen>
       </div>
+      <VideoField banner={s} set={set} upload={upload} />
       <div className="adm-fields adm-slide-fields">
         <label>Колекція
           <select value={s.collection} onChange={(e) => set({ collection: e.target.value })} required>
@@ -205,6 +206,31 @@ function BannerEditor({ banner: s, onChange, collections, upload }) {
       </div>
       <English value={s} fields={[["text", "Надпис над заголовком"], ["title", "Заголовок"]]} onChange={set} />
     </>
+  );
+}
+
+// Одне відео на банер і галочки, де його показувати. Фото лишається обкладинкою: його видно, поки відео вантажиться,
+// тим, у кого вимкнено анімації, і на екрані, де галочки немає.
+function VideoField({ banner: s, set, upload }) {
+  const nowhere = s.video && !s.video_desk && !s.video_phone;
+  return (
+    <div className="adm-video">
+      <p className="adm-label">Відео</p>
+      {s.video && <video src={videoUrl(s.video)} muted loop autoPlay playsInline />}
+      <div className="adm-screen-tools">
+        <VideoButton {...upload} onPick={(video) => set({ video })}>{s.video ? "Замінити відео" : "Додати відео"}</VideoButton>
+        {s.video && <button type="button" className="adm-link" onClick={() => set({ video: "" })}>Прибрати</button>}
+      </div>
+      {s.video && (
+        <fieldset className="adm-checks adm-video-on"><legend>Показувати на</legend>
+          <label><input type="checkbox" checked={s.video_desk} onChange={(e) => set({ video_desk: e.target.checked })} />Комп'ютері</label>
+          <label><input type="checkbox" checked={s.video_phone} onChange={(e) => set({ video_phone: e.target.checked })} />Телефоні</label>
+        </fieldset>
+      )}
+      {nowhere && <p className="adm-error">Жодної галочки: відео ніде не видно, лишається фото.</p>}
+      {s.video && s.video_desk && s.layout === "wide" && <p className="hint">У широкому банері на комп'ютері вертикальне відео сильно обріжеться: видно буде лише смугу з середини.</p>}
+      <p className="hint">MP4 до 30 МБ, найкраще 10–20 секунд і до 2 МБ. Грає без звуку, по колу. Там, де галочки немає, лишається фото.</p>
+    </div>
   );
 }
 

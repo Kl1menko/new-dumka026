@@ -152,6 +152,7 @@ h2 {
   z-index: -1;
   background: linear-gradient(#fffd, #fff0);
   pointer-events: none;
+  transition: opacity 0.3s;
 }
 @media (min-width: 900px) {
   .header-light {
@@ -181,6 +182,10 @@ h2 {
 }
 .header:has(.nav-item:nth-child(-n + 2):is(:hover, :focus-within)) .logo img {
   filter: none;
+}
+/* Підкладка з z-index: -1 малюється над білим фоном шапки, тож із відкритим меню шапка сіріла. Ховаємо її. */
+.header:has(.nav-item:nth-child(-n + 2):is(:hover, :focus-within))::before {
+  opacity: 0;
 }
 .logo {
   justify-self: start;
@@ -3239,6 +3244,59 @@ dt {
     animation: none;
   }
   .hero-pause {
+    display: none;
+  }
+}
+
+/* Перехід між сторінками: тонка смуга вгорі. difference робить її темною на білому й світлою на темному фото. */
+.nav-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 100;
+  height: 2px;
+  background: #fff;
+  mix-blend-mode: difference;
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
+}
+.nav-progress[data-phase="loading"] {
+  transform: scaleX(0.85);
+  transition: transform 8s cubic-bezier(0.1, 0.7, 0.2, 1);
+}
+.nav-progress[data-phase="done"] {
+  transform: scaleX(1);
+  opacity: 0;
+  transition: transform 0.2s ease-out, opacity 0.3s ease 0.2s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-progress[data-phase] { transition: opacity 0.3s ease; }
+  .nav-progress[data-phase="loading"] { transform: scaleX(1); opacity: 0.6; }
+}
+
+/* Відео поверх фото: з'являється плавно, коли справді пішло, — без чорного кадру на початку. */
+:is(.banner-media, .hero-media) video {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+:is(.banner-media, .hero-media) video[data-ready] {
+  opacity: 1;
+}
+/* На телефоні банер із вертикальним відео вищий (4:5), щоб відео майже не обрізалось. */
+@media (max-width: 899px) {
+  .banner[data-video] .banner-media {
+    height: 125vw;
+    max-height: 85svh;
+  }
+}
+/* Відео лише для одного типу екрана (only у hero.jsx). */
+@media (min-width: 900px) {
+  video[data-only="phone"] {
+    display: none;
+  }
+}
+@media (max-width: 899px) {
+  video[data-only="desk"] {
     display: none;
   }
 }

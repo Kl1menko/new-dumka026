@@ -13,12 +13,14 @@ import "@fontsource-variable/montserrat";
 import "./app.css";
 import { Footer } from "./components/footer.jsx";
 import { Header } from "./components/header.jsx";
+import { NavigationProgress } from "./components/progress.jsx";
 import { Link, T, useT } from "./components/i18n.jsx";
 import { loadCart } from "./lib/cart.server.js";
 import { getCollections } from "./lib/catalog.server.js";
 import { getStories } from "./lib/stories.server.js";
 import { loadWish } from "./lib/wishlist.server.js";
 import { langOf, localize, localPath, switchPath } from "./lib/i18n.js";
+import { siteOrigin } from "./lib/site.server.js";
 
 export async function loader({ request }) {
   const [collections, cart, wishlist, stories] = await Promise.all([
@@ -32,12 +34,25 @@ export async function loader({ request }) {
     ...localize({ collections, cart }, langOf(url.pathname)),
     wishlist,
     stories,
-    // За проксі сайт не знає власної адреси, тому на хостингу задаємо SITE_URL.
-    origin: process.env.SITE_URL ?? url.origin,
+    origin: siteOrigin(request),
   };
 }
 
+// Меню, кошик і обране не змінюються від простого переходу між сторінками. Перечитуємо їх лише після дії
+// (додали в кошик, сердечко) або коли змінилася мова. Інакше кожен клік робив би ще чотири запити до бази.
+export function shouldRevalidate({ currentUrl, nextUrl, formMethod, defaultShouldRevalidate }) {
+  if (formMethod && formMethod !== "GET") return defaultShouldRevalidate;
+  return langOf(currentUrl.pathname) !== langOf(nextUrl.pathname);
+}
+
 export const meta = () => [{ title: "DUMKA by Nadiya Dumka" }];
+
+// Головна адреса сторінки: без фільтрів і сортування, але з номером сторінки каталогу.
+function Canonical({ origin }) {
+  const { pathname, search } = useLocation();
+  const page = Number(new URLSearchParams(search).get("page"));
+  return <link rel="canonical" href={origin + pathname + (page > 1 ? `?page=${page}` : "")} />;
+}
 
 // Підказує пошуковикам, що це та сама сторінка двома мовами.
 function Alternates({ origin }) {
@@ -69,13 +84,16 @@ export function Layout({ children }) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         {/* Без англійського опису сторінка товару закрита від пошуку, тож і пари не має. */}
+        {shop && page && data?.origin && <Canonical origin={data.origin} />}
         {shop && page && page.translated !== false && data?.origin && (
           <Alternates origin={data.origin} />
         )}
+        {shop && <meta property="og:site_name" content="DUMKA by Nadiya Dumka" />}
         <Meta />
         <Links />
       </head>
       <body>
+        <NavigationProgress />
         <a className="skip" href="#main">
           <T>Перейти до вмісту</T>
         </a>

@@ -81,3 +81,6 @@
 .adm :is(.adm-rows, .adm-picked, .adm-results) .adm-name { align-self: center; grid-column: auto; }
 @media (max-width: 600px) { .adm-status { display: grid; grid-template-columns: 1fr 1fr; } }
 .adm-block > summary > :is(.adm-slide-empty, .adm-move) { flex: none; } .adm-block > summary > .adm-move { margin-left: auto; }
+.adm-user [aria-current] { color: var(--text); }
+.adm-video { display: grid; gap: 10px; max-width: 320px; margin-top: 18px; } .adm-video .adm-label { margin: 0; } .adm-video video { width: 180px; aspect-ratio: 4/5; object-fit: cover; background: var(--soft); }
+.adm-video-on { display: flex; flex-wrap: wrap; gap: 0 28px; }

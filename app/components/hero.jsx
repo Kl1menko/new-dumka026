@@ -1,17 +1,48 @@
 import { useEffect, useRef, useState } from "react";
+import { videoUrl } from "../lib/format.js";
 import { Image } from "./ui.jsx";
 import { Link, T, useT } from "./i18n.jsx";
 
 // Шапка над першим екраном перефарбовується разом зі слайдом.
 export const HERO_TONE = "dumka:hero-tone";
 
+// Відео вантажиться, лише коли блок підходить до екрана, і стає на паузу, коли зник.
+// Хто просив менше руху чи заощаджує трафік, бачить лише фото.
+// only: "phone" чи "desk" — відео для одного типу екрана: на іншому воно сховане й не вантажиться.
+const SCREENS = { phone: "(max-width: 899px)", desk: "(min-width: 900px)" };
+function LazyVideo({ src, only }) {
+  const ref = useRef(null);
+  const [load, setLoad] = useState(false);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData) return;
+    const watch = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && (!only || matchMedia(SCREENS[only]).matches)) {
+        setLoad(true);
+        el.play().catch(() => {}); // браузер може не дати запустити — тоді лишається фото
+      } else el.pause();
+    }, { rootMargin: "200px 0px" });
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [only]);
+  return (
+    <video ref={ref} src={load ? videoUrl(src) : undefined} muted loop playsInline autoPlay preload="none" aria-hidden="true"
+      data-ready={ready || undefined} data-only={only} onPlaying={() => setReady(true)} />
+  );
+}
+
 // Фото лишається під відео: його видно, поки відео вантажиться або коли анімації вимкнено.
-export const Media = ({ image, mobile, video, ...props }) => (
-  <>
-    <Image src={image} mobile={mobile} {...props} />
-    {video && <video src={video} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" />}
-  </>
-);
+// desk / phone — на яких екранах показувати відео (галочки банера). Де галочки немає, лишається фото.
+export function Media({ image, mobile, video, desk = true, phone = true, ...props }) {
+  const only = desk && phone ? undefined : desk ? "desk" : phone ? "phone" : null;
+  return (
+    <>
+      <Image src={image} mobile={mobile} {...props} />
+      {video && only !== null && <LazyVideo key={video} src={video} only={only} />}
+    </>
+  );
+}
 
 function Slide({ slide: s, index, count, active, seen }) {
   const t = useT();

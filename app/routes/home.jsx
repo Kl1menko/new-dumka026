@@ -44,8 +44,8 @@ const blocks = {
     const [y, x] = s.align.split("-");
     return (
     <section className="block">
-      <div className={`banner banner-${s.layout}`} data-x={x} data-y={y} data-ym={s.align_mobile} data-tone={s.tone}>
-        <div className="banner-media"><Media image={s.image} mobile={s.image_mobile} video={s.video} sizes={s.layout === "wide" ? "100vw" : "(min-width: 900px) 50vw, 100vw"} /></div>
+      <div className={`banner banner-${s.layout}`} data-video={s.video && s.video_phone !== false ? true : undefined} data-x={x} data-y={y} data-ym={s.align_mobile} data-tone={s.tone}>
+        <div className="banner-media"><Media image={s.image} mobile={s.image_mobile} video={s.video} desk={s.video_desk} phone={s.video_phone} sizes={s.layout === "wide" ? "100vw" : "(min-width: 900px) 50vw, 100vw"} /></div>
         <div className="banner-text">
           {s.text && <p>{s.text}</p>}<h2>{s.title}</h2>
           <div className="banner-actions">
