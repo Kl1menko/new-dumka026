@@ -17,11 +17,14 @@ export default function AdminLayout({ loaderData: { email, fittings } }) {
         <nav aria-label="Адмінка">
           <NavLink to="/admin/products">Товари</NavLink>
           <NavLink to="/admin/collections">Колекції</NavLink>
+          <NavLink to="/admin/looks">Образи</NavLink>
+          <NavLink to="/admin/stories">Історії</NavLink>
           <NavLink to="/admin/home">Головна</NavLink>
           <NavLink to="/admin/fittings">Примірки{fittings > 0 && <span className="adm-badge" aria-label={`нових: ${fittings}`}>{fittings}</span>}</NavLink>
           <NavLink to="/admin/import">Імпорт</NavLink>
         </nav>
         <div className="adm-user">
+          <NavLink to="/admin/account" title={email}>Акаунт</NavLink>
           <a href="/" target="_blank" rel="noreferrer">На сайт</a>
           <Form method="post" action="/admin/logout"><button title={email}>Вийти</button></Form>
         </div>

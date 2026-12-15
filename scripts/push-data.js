@@ -11,7 +11,7 @@ import { storageHeaders } from "../app/lib/uploads.server.js";
 
 if (!process.env.DATABASE_URL) throw new Error("Задайте DATABASE_URL бази Supabase у .env");
 const force = process.argv.includes("--force");
-const SKIP = new Set(["schema_migrations", "admin_sessions"]); // сесії входу не переносимо
+const SKIP = new Set(["schema_migrations", "admin_sessions", "admin_login_failures"]); // сесії й невдалі входи не переносимо
 
 const local = await PGlite.create(process.env.PGLITE_DIR || ".data/pg");
 const remote = await getDb();
@@ -72,13 +72,17 @@ if (SUPABASE && KEY) {
   await fetch(`${SUPABASE}/storage/v1/bucket`, { method: "POST", headers: { ...headers, "Content-Type": "application/json" },
     body: JSON.stringify({ id: BUCKET, name: BUCKET, public: true }) });
   const types = { jpg: "image/jpeg", png: "image/png", webp: "image/webp" };
-  for (const name of files) {
-    const type = types[name.split(".").pop()];
-    if (!type) continue;
-    const res = await fetch(`${SUPABASE}/storage/v1/object/${BUCKET}/${name}`, {
-      method: "POST", body: await readFile(join(dir, name)), headers: { ...headers, "Content-Type": type, "x-upsert": "true" } });
-    if (!res.ok) console.warn(name, res.status, await res.text());
-  }
+  // Фото й готові розміри — тисячі файлів, тому по кілька одночасно.
+  const queue = files.filter((name) => types[name.split(".").pop()]);
+  const send = async () => {
+    for (let name; (name = queue.shift());) {
+      const res = await fetch(`${SUPABASE}/storage/v1/object/${BUCKET}/${name}`, {
+        method: "POST", body: await readFile(join(dir, name)),
+        headers: { ...headers, "Content-Type": types[name.split(".").pop()], "Cache-Control": "max-age=31536000", "x-upsert": "true" } });
+      if (!res.ok) console.warn(name, res.status, await res.text());
+    }
+  };
+  await Promise.all(Array.from({ length: 8 }, send));
   console.log(`Фото: ${files.length}`);
 }
 await local.close();

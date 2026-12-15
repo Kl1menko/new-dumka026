@@ -166,3 +166,89 @@ test("головна: старий hero стає слайдом, збереже�
   form = await getHomeForm();
   assert.deepEqual(form.picks.bestsellers.map((p) => p.id), [ids[1], ids[0]]);
 });
+
+test("історії: перевірка, створення, правка, конфлікт, порядок", async () => {
+  const { validateStory, normalizeStory } = await import("../app/lib/story-form.js");
+  const stories = await import("../app/lib/admin-stories.server.js");
+  const db = await getDb();
+  await db.query("insert into collections (handle, title, kind) values ('grono', 'Гроно', 'season') on conflict do nothing");
+
+  const bad = validateStory({ title: "", intro: { name: "", image: "javascript:x", collection: "nope" },
+    blocks: [{ type: "products" }, { type: "products" }, { type: "chapter" }, { type: "closing", lines: [] }] }, ["grono"]).errors;
+  assert.deepEqual(bad, ["Вкажіть заголовок сторінки", "Перший екран: вкажіть назву колекції", "Перший екран: такої колекції в каталозі немає",
+    "Блок «Речі з колекції» може бути лише один", "Блок 3: розділ порожній", "Блок 4: у фіналі немає тексту", "Одне з фото має неправильну адресу"]);
+  assert.deepEqual(normalizeStory([{ type: "chapter", title: "Без intro" }]).blocks[0].images, []);
+
+  const form = {
+    title: "Колекція «Гроно»", published: true,
+    intro: { name: "Гроно", season: "Осінь-зима", collection: "grono", image: "/uploads/g.jpg", summary: "Коротко", text: "Довго" },
+    blocks: [{ type: "chapter", title: "Розділ", paragraphs: ["Абзац", " "], images: ["/uploads/1.jpg"] }, { type: "products" }, { type: "closing", lines: ["Кінець"], image: "" }],
+  };
+  const { id } = await stories.saveStory(null, form, null);
+  let data = await stories.getStoryForm(id);
+  assert.equal(data.slug, "kolektsiia-hrono");
+  assert.deepEqual(data.form.blocks[0].paragraphs, ["Абзац"]);
+  const { getStory, getStories } = await import("../app/lib/stories.server.js");
+  assert.equal((await getStory("kolektsiia-hrono")).sections[0].name, "Гроно");
+
+  assert.deepEqual(await stories.saveStory(id, { ...data.form, published: false }, data.version), { id });
+  assert.match((await stories.saveStory(id, data.form, data.version)).errors[0], /іншій вкладці/);
+  assert.equal(await getStory("kolektsiia-hrono"), null); // чернетку на сайті не видно
+
+  const second = await stories.saveStory(null, { ...form, title: "Колекція «Гроно»" }, null);
+  assert.equal((await stories.getStoryForm(second.id)).slug, "kolektsiia-hrono-2");
+  assert.deepEqual((await stories.listStories()).map((s) => s.id), [second.id, id]); // нова — перша
+  await stories.moveStory(id, -1);
+  assert.deepEqual((await getStories()).map((s) => s.slug), ["kolektsiia-hrono-2"]);
+  assert.deepEqual((await stories.listStories()).map((s) => s.id), [id, second.id]);
+  await stories.deleteStory(second.id);
+  assert.equal((await stories.listStories()).length, 1);
+});
+
+test("образи: перевірка, збереження, захист від видалення з головної", async () => {
+  const looks = await import("../app/lib/admin-looks.server.js");
+  const db = await getDb();
+  const ids = (await db.query(`insert into products (handle, title) values ('look-a', 'Жакет'), ('look-b', 'Спідниця'), ('look-c', 'Блуза')
+    on conflict (handle) do update set title=excluded.title returning id::int`)).map((r) => r.id);
+  assert.deepEqual(looks.validateLook({ title: "", image: "", products: [ids[0]] }).errors,
+    ["Вкажіть назву образу", "Додайте фото образу", "Додайте щонайменше дві речі: образ купують разом"]);
+
+  const { value } = looks.validateLook({ title: "Velour Poetry", image: "/uploads/l.jpg", active: true, products: [ids[0], ids[1]] });
+  const { id } = await looks.saveLook(null, value);
+  await db.query("update look_items set image_url='/uploads/own.jpg' where product_id=$1", [ids[1]]);
+  await looks.saveLook(id, { ...value, products: [ids[1], ids[2]] });
+  const items = await db.query("select product_id::int as id, image_url from look_items where look_id=$1 order by position", [id]);
+  assert.deepEqual(items, [{ id: ids[1], image_url: "/uploads/own.jpg" }, { id: ids[2], image_url: null }]);
+
+  const [{ handle }] = await db.query("select handle from looks where id=$1", [id]);
+  const [page] = await db.query("select sections from pages where slug='home'");
+  await db.query("update pages set sections=$1::jsonb where slug='home'", [JSON.stringify([...page.sections, { type: "look", title: "Образ", look: handle }])]);
+  assert.equal((await looks.listLooks()).find((l) => l.id === id).onHome, true);
+  assert.match((await looks.deleteLook(id)).error, /на головній/);
+  await db.query("update pages set sections=$1::jsonb where slug='home'", [JSON.stringify(page.sections)]);
+  assert.deepEqual(await looks.deleteLook(id), {});
+});
+
+test("акаунт: новий адмін, зміна пароля виходить з інших пристроїв, видалення", async () => {
+  const db = await getDb();
+  await db.query("delete from admin_login_failures");
+  assert.deepEqual(await auth.addAdmin("Two@Dumka.ua", "druhyi-parol"), {});
+  assert.match((await auth.addAdmin("two@dumka.ua", "druhyi-parol")).error, /вже є/);
+  assert.match((await auth.addAdmin("two", "x")).error, /пошту/);
+  const { id } = await auth.login("two@dumka.ua", "druhyi-parol");
+  const request = (cookie) => new Request("http://x/admin/account", { headers: { Cookie: cookie } });
+  const here = (await auth.startSession(id)).split(";")[0];
+  const there = (await auth.startSession(id)).split(";")[0];
+
+  assert.match((await auth.changePassword(id, "ні", "novyi-parol-1", request(here))).error, /Поточний/);
+  assert.match((await auth.changePassword(id, "druhyi-parol", "short", request(here))).error, /8 символів/);
+  assert.deepEqual(await auth.changePassword(id, "druhyi-parol", "novyi-parol-1", request(here)), {});
+  assert.ok(await auth.getAdmin(request(here)));
+  assert.equal(await auth.getAdmin(request(there)), null);
+  assert.equal((await auth.login("two@dumka.ua", "novyi-parol-1")).id, id);
+
+  assert.match((await auth.removeAdmin(Number(id), Number(id))).error, /Себе/);
+  const [me] = (await auth.listAdmins()).filter((a) => a.email === "me@dumka.ua");
+  assert.deepEqual(await auth.removeAdmin(Number(id), me.id), {});
+  assert.equal(await auth.getAdmin(request(here)), null);
+});
