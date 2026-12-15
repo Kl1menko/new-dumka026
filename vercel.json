@@ -1,0 +1,138 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": [
+    "fra1"
+  ],
+  "redirects": [
+    {
+      "source": "/collections/:collection/products/:product",
+      "destination": "/products/:product",
+      "permanent": true
+    },
+    {
+      "source": "/en/collections/:collection/products/:product",
+      "destination": "/en/products/:product",
+      "permanent": true
+    },
+    {
+      "source": "/collections/frontpage",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/en/collections/frontpage",
+      "destination": "/en",
+      "permanent": true
+    },
+    {
+      "source": "/collections/:old(sets|gifts|accessories)",
+      "destination": "/collections/all",
+      "permanent": true
+    },
+    {
+      "source": "/en/collections/:old(sets|gifts|accessories)",
+      "destination": "/en/collections/all",
+      "permanent": true
+    },
+    {
+      "source": "/products/gift-certificate-from-nadiya-dumka",
+      "destination": "/collections/all",
+      "permanent": true
+    },
+    {
+      "source": "/en/products/gift-certificate-from-nadiya-dumka",
+      "destination": "/en/collections/all",
+      "permanent": true
+    },
+    {
+      "source": "/pages/gifts",
+      "destination": "/collections/all",
+      "permanent": true
+    },
+    {
+      "source": "/en/pages/gifts",
+      "destination": "/en/collections/all",
+      "permanent": true
+    },
+    {
+      "source": "/pages/contact",
+      "destination": "/fitting",
+      "permanent": true
+    },
+    {
+      "source": "/en/pages/contact",
+      "destination": "/en/fitting",
+      "permanent": true
+    },
+    {
+      "source": "/pages/about-us",
+      "destination": "/#about",
+      "permanent": true
+    },
+    {
+      "source": "/en/pages/about-us",
+      "destination": "/en#about",
+      "permanent": true
+    },
+    {
+      "source": "/pages/:old(represent-home|247-home)",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/en/pages/:old(represent-home|247-home)",
+      "destination": "/en",
+      "permanent": true
+    },
+    {
+      "source": "/blogs/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/en/blogs/:path*",
+      "destination": "/en",
+      "permanent": true
+    },
+    {
+      "source": "/blogs",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/en/blogs",
+      "destination": "/en",
+      "permanent": true
+    },
+    {
+      "source": "/en/collections/maky-collection-spring-summer-2026",
+      "destination": "/en/collections/%D0%BA%D0%BE%D0%BB%D0%B5%D0%BA%D1%86%D1%96%D1%8F-maku-%D0%B2%D0%B5%D1%81%D0%BD%D0%B0-%D0%BB%D1%96%D1%82%D0%BE-2026",
+      "permanent": true
+    },
+    {
+      "source": "/en/pages/wall-winter-2025-26-collection-grono",
+      "destination": "/en/pages/osin-zyma-2025-26-kolekcia-grono",
+      "permanent": true
+    },
+    {
+      "source": "/en/pages/spring-summer-collection-2023-kalyna",
+      "destination": "/en/pages/kolekcziya-vesna-lito-2023-kalyna",
+      "permanent": true
+    },
+    {
+      "source": "/en/pages/spring-summer-2021-collection",
+      "destination": "/en/pages/kolekcziya-vesna-lito-2021",
+      "permanent": true
+    },
+    {
+      "source": "/policies/:path*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/en/policies/:path*",
+      "destination": "/en",
+      "permanent": false
+    }
+  ]
+}

@@ -7,7 +7,7 @@ import { WishButton } from "../components/wishlist.jsx";
 import { SizeGuide } from "../components/size-guide.jsx";
 import { Image, ProductGrid, swatch } from "../components/ui.jsx";
 import { getCompanions, getProduct } from "../lib/catalog.server.js";
-import { imageUrl, money, productPath } from "../lib/format.js";
+import { absoluteUrl, imageUrl, money, productPath } from "../lib/format.js";
 import { langOf, localize, localPath, pageT } from "../lib/i18n.js";
 import { kind } from "../lib/series.js";
 import { canBuy, distinct, fits } from "../lib/variants.js";
@@ -23,23 +23,30 @@ export async function loader({ params, request }) {
 
 const isSet = (title) => kind(title) === "set";
 
-export function meta({ loaderData, location }) {
+export function meta({ loaderData, location, matches }) {
   const t = pageT(location);
   if (!loaderData) return [{ title: `${t("Товар не знайдено")} | DUMKA` }];
   const { product: p } = loaderData;
+  const origin = matches.find((m) => m.id === "root")?.data?.origin ?? "";
+  const photo = (url, width) => absoluteUrl(imageUrl(url, width), origin);
+  const page = origin + localPath(productPath(p.handle), t.lang);
   const text = p.description.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim().slice(0, 160);
   return [
     { title: p.seo_title || `${p.title} | DUMKA` },
     { name: "description", content: p.seo_description || text || t("{title} від DUMKA by Nadiya Dumka", { title: p.title }) },
     // Англійська сторінка з українським описом у пошуку лише заважала б.
     ...(t.lang === "en" && !loaderData.translated ? [{ name: "robots", content: "noindex" }] : []),
-    ...(p.images[0] ? [{ property: "og:image", content: imageUrl(p.images[0].url, 1200) }] : []),
+    { property: "og:type", content: "product" },
+    { property: "og:title", content: p.title },
+    { property: "og:url", content: page },
+    ...(p.images[0] ? [{ property: "og:image", content: photo(p.images[0].url) }] : []),
     { "script:ld+json": {
-      "@context": "https://schema.org", "@type": "Product", name: p.title, description: text || undefined,
-      image: p.images.map((i) => i.url), brand: { "@type": "Brand", name: "DUMKA" },
+      "@context": "https://schema.org", "@type": "Product", name: p.title, description: text || undefined, url: page,
+      image: p.images.slice(0, 6).map((i) => photo(i.url)), brand: { "@type": "Brand", name: "DUMKA" },
       offers: p.variants.map((v) => ({
-        "@type": "Offer", price: v.price_uah / 100, priceCurrency: "UAH", sku: v.sku ?? undefined,
-        availability: `https://schema.org/${canBuy(v) ? "InStock" : "OutOfStock"}`,
+        "@type": "Offer", url: page, price: v.price_uah / 100, priceCurrency: "UAH", sku: v.sku || undefined,
+        itemCondition: "https://schema.org/NewCondition",
+        availability: `https://schema.org/${v.stock > 0 ? "InStock" : v.allow_backorder ? "PreOrder" : "OutOfStock"}`,
       })),
     } },
   ];

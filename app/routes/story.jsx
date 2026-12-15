@@ -2,7 +2,7 @@ import { data } from "react-router";
 import { StoryCard } from "../components/stories.jsx";
 import { Image, ProductGrid } from "../components/ui.jsx";
 import { getCollection, getProducts } from "../lib/catalog.server.js";
-import { collectionPath, imageUrl } from "../lib/format.js";
+import { absoluteUrl, collectionPath, imageUrl } from "../lib/format.js";
 import { langOf, localize, pageT } from "../lib/i18n.js";
 import { getStories, getStory } from "../lib/stories.server.js";
 import { Link, T, useT } from "../components/i18n.jsx";
@@ -23,14 +23,14 @@ export async function loader({ params, request }) {
   };
 }
 
-export function meta({ loaderData, location }) {
+export function meta({ loaderData, location, matches }) {
   const t = pageT(location);
   if (!loaderData) return [{ title: `${t("Сторінку не знайдено")} | DUMKA` }];
   const intro = loaderData.story.sections[0] ?? {};
   return [
     { title: `${t(loaderData.story.title)} | DUMKA` },
     { name: "description", content: intro.summary ?? "" },
-    ...(intro.image ? [{ property: "og:image", content: imageUrl(intro.image, 1200) }] : []),
+    ...(intro.image ? [{ property: "og:image", content: absoluteUrl(imageUrl(intro.image), matches.find((m) => m.id === "root")?.data?.origin ?? "") }] : []),
     // Тексти історій поки лише українською: англійська сторінка в пошуку лише заважала б.
     ...(t.lang === "en" ? [{ name: "robots", content: "noindex" }] : []),
   ];

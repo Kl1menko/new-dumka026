@@ -1,14 +1,12 @@
 import { useRef } from "react";
 
-import { imageUrl, money, productPath } from "../lib/format.js";
+import { imageSrcSet, imageUrl, money, productPath } from "../lib/format.js";
 import { Link, T, useT } from "./i18n.jsx";
 import { WishButton } from "./wishlist.jsx";
 
 // Картка просить відкрити швидке додавання, а саму панель малює QuickAddDrawer у шапці.
 export const QUICK_ADD = "dumka:quick-add";
 
-const WIDTHS = [360, 720, 1080, 1600, 2200];
-const srcSet = (src) => WIDTHS.map((w) => `${imageUrl(src, w)} ${w}w`).join(", ");
 
 // mobile — окреме фото для телефона (зазвичай вертикальне). Браузер завантажить лише одне з двох.
 export function Image({
@@ -22,8 +20,8 @@ export function Image({
   if (!src) return <div className="no-image" aria-hidden="true" />;
   const img = (
     <img
-      src={imageUrl(src, 1080)}
-      srcSet={srcSet(src)}
+      src={imageUrl(src, 960)}
+      srcSet={imageSrcSet(src)}
       sizes={sizes}
       alt={alt}
       loading={eager ? "eager" : "lazy"}
@@ -34,7 +32,7 @@ export function Image({
   if (!mobile || mobile === src) return img;
   return (
     <picture>
-      <source media="(max-width: 899px)" srcSet={srcSet(mobile)} sizes="100vw" />
+      <source media="(max-width: 899px)" srcSet={imageSrcSet(mobile)} sizes="100vw" />
       {img}
     </picture>
   );

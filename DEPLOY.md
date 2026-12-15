@@ -30,12 +30,36 @@ npm run db:push
    - `DATABASE_URL`
    - `SUPABASE_URL`
    - `SUPABASE_SERVICE_ROLE_KEY`
-   - `SITE_URL` — адреса сайту, напр. `https://new-dumka026.vercel.app` (для canonical і hreflang)
-3. **Deploy**.
+   - `SITE_URL` не потрібен: на робочому деплої сайт сам вважає себе `https://www.nadiyadumka.com`. Задавайте лише, якщо адреса інша.
+3. **Deploy**. Регіон функцій (Франкфурт, поруч із базою) і перенаправлення старих адрес Shopify задано у `vercel.json`.
+
+Фото сайт бере прямо з CDN Supabase Storage: адресу вписує збірка з `SUPABASE_URL`. Тому після зміни `SUPABASE_URL` потрібен новий деплой.
+
+## Фото з Shopify
+
+Фото товарів лежать на `cdn.shopify.com`, а фото колекцій, головної та історій — на `www.nadiyadumka.com/cdn/shop/…`.
+Другі зламаються в момент, коли домен перейде на Vercel; перші — коли закриється магазин Shopify. Тому до перемикання домену:
+
+```sh
+npm run images:migrate -- --limit 20   # спершу перевірка на 20 фото
+npm run images:migrate                 # усі, ~5–6 хвилин
+```
+
+Скрипт качає кожне фото, робить розміри 480/960/1600 px (WebP) і основне до 2000 px (JPEG), кладе їх у сховище й міняє адреси в базі.
+З `SUPABASE_URL` і ключем у `.env` фото йдуть одразу в Supabase Storage; базу бере ту, що в `DATABASE_URL` (порожньо — локальна).
+Його можна перезапускати: перенесене не качається вдруге. Після нового імпорту CSV із Shopify запустіть його ще раз.
+
+## Перемикання домену www.nadiyadumka.com
+
+1. `npm run images:migrate` на справжній базі, у підсумку «Адрес Shopify в базі лишилось: 0».
+2. `DATABASE_URL=… npm run db:migrate`.
+3. Vercel → Settings → Domains: додати `www.nadiyadumka.com` і `nadiyadumka.com` (з перенаправленням на www), DNS — як підкаже Vercel.
+4. Після перемикання: Google Search Console → Sitemaps → `https://www.nadiyadumka.com/sitemap.xml`.
+5. Shopify не закривати, доки не перевірите кілька старих посилань і фото.
 
 ## Після деплою
 
 - Адмінка: `/admin`. Вхід тими самими пошта/пароль, що й локально. Новий акаунт чи скидання пароля:
   `DATABASE_URL=… npm run admin:create -- пошта@example.com`
 - Нові міграції (`db/migrations/*.sql`) на справжній базі запускаються вручну: `DATABASE_URL=… npm run db:migrate`.
-- Тестовий сайт поки краще закрити від пошуковиків: **Settings → Deployment Protection** або не підключати власний домен.
+- Тестові адреси `*.vercel.app` закриті від пошуковиків самим сайтом (`robots.txt` віддає `Disallow: /` на будь-якій адресі, крім домену магазину).

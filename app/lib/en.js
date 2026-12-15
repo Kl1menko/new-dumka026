@@ -166,6 +166,7 @@ export const EN = {
   "Нещодавно переглянуті товари": "Recently viewed items",
   "Доставка": "Delivery",
   "Новою Поштою": "Nova Poshta",
+  "{title}: жіночий одяг з ручною вишивкою від DUMKA by Nadiya Dumka. Шоурум у Львові, доставка Новою Поштою.": "{title}: hand-embroidered womenswear by DUMKA by Nadiya Dumka. Showroom in Lviv, delivery by Nova Poshta.",
   "Відправка": "Dispatch",
   "1–2 робочі дні": "1–2 working days",
   "термін узгодимо з вами": "we will agree the date with you",

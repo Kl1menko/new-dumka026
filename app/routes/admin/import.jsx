@@ -13,7 +13,8 @@ export async function action({ request }) {
   const form = await request.formData();
   const file = form.get("file");
   if (!file?.size) return data({ error: "Оберіть файл CSV" }, { status: 400 });
-  if (file.size > 30 * 1024 * 1024) return data({ error: "Файл завеликий, максимум 30 МБ" }, { status: 400 });
+  // Vercel не приймає запит понад 4,5 МБ.
+  if (file.size > 4 * 1024 * 1024) return data({ error: "Файл завеликий, максимум 4 МБ. Експортуйте товари в Shopify частинами (наприклад, за колекціями)." }, { status: 400 });
   let products;
   try {
     products = parseShopifyCsv(await file.text());
@@ -35,7 +36,8 @@ export default function Import({ actionData: r }) {
         <p>У Shopify відкрийте Products → Export, оберіть усі товари й формат CSV. Отриманий файл завантажте сюди.</p>
         <p className="hint">Наявні товари оновляться, нові додадуться. Товари, які ви вже змінювали в цій адмінці, імпорт не зачепить.</p>
         <Form method="post" encType="multipart/form-data" className="adm-fields">
-          <label>Файл CSV<input type="file" name="file" accept=".csv,text/csv" required /></label>
+          <label>Файл CSV<input type="file" name="file" accept=".csv,text/csv" required
+            onChange={(e) => { const f = e.target.files[0]; e.target.setCustomValidity(f && f.size > 4 * 1024 * 1024 ? "Файл завеликий, максимум 4 МБ. Експортуйте товари частинами." : ""); }} /></label>
           <button className="button button-solid" disabled={busy}>{busy ? "Імпортуємо…" : "Імпортувати"}</button>
         </Form>
         <div role="status">

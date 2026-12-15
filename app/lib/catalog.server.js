@@ -80,7 +80,7 @@ export async function getProduct(handle) {
   if (!product) return null;
   const [images, variants] = await Promise.all([
     db.query("select url, alt from product_images where product_id=$1 order by position, id", [product.id]),
-    db.query(`select id, option_values, price_uah, compare_at_uah, stock, allow_backorder, image_url
+    db.query(`select id, option_values, sku, price_uah, compare_at_uah, stock, allow_backorder, image_url
       from variants where product_id=$1 order by position, id`, [product.id]),
   ]);
   return variants.length ? { ...product, images, variants: variants.map((v) => ({ ...v, id: Number(v.id) })) } : null;

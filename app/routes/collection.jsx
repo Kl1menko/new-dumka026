@@ -23,7 +23,14 @@ export async function loader({ params, request }) {
   return { title, handle: collection.handle, ...localize({ ...result, facets }, lang), page };
 }
 
-export const meta = ({ loaderData, location }) => [{ title: `${loaderData?.title ?? pageT(location)("Магазин")} | DUMKA` }];
+export const meta = ({ loaderData, location }) => {
+  const t = pageT(location);
+  const title = loaderData?.title ?? t("Магазин");
+  return [
+    { title: `${title} | DUMKA` },
+    { name: "description", content: t("{title}: жіночий одяг з ручною вишивкою від DUMKA by Nadiya Dumka. Шоурум у Львові, доставка Новою Поштою.", { title }) },
+  ];
+};
 
 export default function Collection({ loaderData: d }) {
   const t = useT();
