@@ -4,6 +4,7 @@ import { pathToFileURL } from "node:url";
 import { parse } from "csv-parse/sync";
 import { getDb } from "../app/lib/db.server.js";
 import { migrate } from "../app/lib/migrate.server.js";
+import { withPlusSizes } from "../app/lib/pricing.js";
 import { COLOR_FIXES } from "./color-fixes.js";
 import { cleanOptions, cleanTitle, parseDescription, parseFacts } from "./shopify-clean.js";
 
@@ -126,7 +127,10 @@ export async function importProducts(db, all, { force = false } = {}) {
       const current = new Set(p.variants.map((v) => v.values.join("\n")));
       const gone = known.filter((v) => !current.has(v.option_values.join("\n"))).map((v) => v.id);
       if (gone.length) await tx.query("delete from variants where id = any($1::bigint[])", [gone]);
-      for (const [i, v] of p.variants.entries()) {
+      // XL і більші — +15% від менших розмірів (app/lib/pricing.js), як і в адмінці.
+      const at = (v, name) => v.values[p.options.indexOf(name)] ?? null;
+      const priced = withPlusSizes(p.variants.map((v) => ({ ...v, color: at(v, "Колір"), size: at(v, "Розмір") })));
+      for (const [i, v] of priced.entries()) {
         await tx.query(
           `insert into variants (product_id,option_values,sku,price_uah,compare_at_uah,stock,allow_backorder,image_url,position)
            values ($1,$2,$3,$4,$5,$6,$7,$8,$9)

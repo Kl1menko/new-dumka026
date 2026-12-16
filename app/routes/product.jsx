@@ -52,17 +52,6 @@ export function meta({ loaderData, location, matches }) {
   ];
 }
 
-// «XL, XXL: 48 300 ₴», коли більші розміри коштують дорожче.
-function SizePrices({ variants, sizeIndex }) {
-  const base = Math.min(...variants.map((v) => v.price_uah));
-  const dearer = distinct(variants.map((v) => v.price_uah)).filter((p) => p > base).sort((a, b) => a - b);
-  return dearer.map((price) => (
-    <p key={price} className="hint">
-      {distinct(variants.filter((v) => v.price_uah === price).map((v) => v.option_values[sizeIndex])).join(", ")}: {money(price)}
-    </p>
-  ));
-}
-
 function ModelHint({ model }) {
   const t = useT();
   if (!model?.height) return null;
@@ -140,7 +129,6 @@ function BuyForm({ product, onPhoto }) {
           </div>
           {i === sizeIndex && (
             <div className="hints">
-              <SizePrices variants={variants} sizeIndex={sizeIndex} />
               <ModelHint model={details.model} />
               <p className="hint"><T>Вагаєтеся з розміром?</T> <Link to={fittingPath}><T>Приміряйте у Львові</T></Link></p>
             </div>

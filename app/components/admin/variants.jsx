@@ -1,12 +1,16 @@
 import { useState } from "react";
 import { SIZES } from "../../lib/format.js";
-import { addOption, addVariant, colorsOf, removeOption, sizesOf } from "../../lib/product-form.js";
+import { addOption, addVariant, colorsOf, kopiyky, removeOption, sizesOf } from "../../lib/product-form.js";
+import { isPlusSize, PLUS_PERCENT, withPlusSizes } from "../../lib/pricing.js";
 import { COLORS, swatch } from "../ui.jsx";
 
 export function VariantEditor({ variants, onChange }) {
   const [color, setColor] = useState("");
   const [all, setAll] = useState({ price: "", stock: "" });
   const colors = colorsOf(variants), sizes = sizesOf(variants);
+  // XL і більші: ціну рахуємо самі від менших розмірів, поле лише показує її.
+  const plus = new Map(withPlusSizes(variants.map((v) => ({ ...v, price: kopiyky(v.price) }))).map((x, i) => [variants[i], x.price]));
+  const auto = (v) => isPlusSize(v.size) && plus.get(v) && variants.some((x) => !isPlusSize(x.size) && kopiyky(x.price));
   const patch = (target, changes) => onChange(variants.map((v) => (v === target ? { ...v, ...changes } : v)));
   const addColor = () => {
     const name = color.trim();
@@ -63,7 +67,9 @@ export function VariantEditor({ variants, onChange }) {
                 return (
                   <tr key={v.size ?? ""}>
                     <th scope="row">{v.size ?? "Один"}</th>
-                    <td><input inputMode="decimal" value={v.price} onChange={(e) => patch(v, { price: e.target.value })} aria-label={`Ціна, ${name}`} /></td>
+                    <td>{auto(v)
+                      ? <input value={String(plus.get(v) / 100)} readOnly className="adm-auto" aria-label={`Ціна, ${name}: рахується сама, +${PLUS_PERCENT}%`} title={`+${PLUS_PERCENT}% до менших розмірів`} />
+                      : <input inputMode="decimal" value={v.price} onChange={(e) => patch(v, { price: e.target.value })} aria-label={`Ціна, ${name}`} />}</td>
                     <td><input inputMode="numeric" value={v.stock} onChange={(e) => patch(v, { stock: e.target.value })} aria-label={`Залишок, ${name}`} /></td>
                     <td><input type="checkbox" checked={v.backorder} onChange={(e) => patch(v, { backorder: e.target.checked })} aria-label={`Під замовлення, ${name}`} /></td>
                     <td>{variants.length > 1 && <button type="button" className="adm-x" aria-label={`Прибрати ${name}`} onClick={() => onChange(variants.filter((x) => x !== v))}>×</button>}</td>
@@ -76,6 +82,7 @@ export function VariantEditor({ variants, onChange }) {
         );
       })}
       <p className="hint">«Під замовлення» означає, що річ можна купити й тоді, коли залишок 0.</p>
+      {sizes.some(isPlusSize) && <p className="hint">Розміри XL і більші коштують на {PLUS_PERCENT}% дорожче: ціна рахується сама від менших розмірів того ж кольору й округлюється до 50 ₴. Стара ціна — так само.</p>}
     </div>
   );
 }

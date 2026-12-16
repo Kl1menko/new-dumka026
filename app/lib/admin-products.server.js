@@ -1,4 +1,5 @@
 import { getDb } from "./db.server.js";
+import { isPlusSize } from "./pricing.js";
 import { colorsOf, htmlToText, sizesOf, slugify, STATUSES } from "./product-form.js";
 
 export const PER_PAGE = 30;
@@ -51,7 +52,11 @@ export async function getProductForm(id) {
   const d = p.details ?? {};
   return { collections, handle: p.handle, version: p.version, form: {
     title: p.title, status: p.status, description: htmlToText(p.description),
-    compareAt: hryvnia(variants.reduce((max, v) => (v.compare_at_uah > (max ?? 0) ? v.compare_at_uah : max), null)),
+    // Стара ціна з менших розмірів: у XL+ вона вже з надбавкою, і від неї рахувати вдруге не можна.
+    compareAt: hryvnia((() => {
+      const small = variants.filter((v) => !isPlusSize(at(v, "Розмір")));
+      return (small.length ? small : variants).reduce((max, v) => (v.compare_at_uah > (max ?? 0) ? v.compare_at_uah : max), null);
+    })()),
     seoTitle: p.seo_title ?? "", seoDescription: p.seo_description ?? "",
     english: {
       title: p.title_en ?? "", description: htmlToText(p.description_en ?? ""), notes: (d.notes_en ?? []).join("\n"),
@@ -107,7 +112,7 @@ export async function saveProduct(id, value, version) {
     const photo = (color) => (color && value.images.find((i) => i.color === color)?.url) || null;
     const order = [...value.variants].sort((a, b) => colors.indexOf(a.color) - colors.indexOf(b.color) || sizes.indexOf(a.size) - sizes.indexOf(b.size));
     for (const [i, v] of order.entries()) {
-      const row = [[colors.length && v.color, sizes.length && v.size].filter(Boolean), v.sku, v.price, value.compareAt, v.backorder, photo(v.color), i + 1];
+      const row = [[colors.length && v.color, sizes.length && v.size].filter(Boolean), v.sku, v.price, v.compareAt, v.backorder, photo(v.color), i + 1];
       if (own.has(v.id)) {
         // stock = null означає, що його не чіпали: за цей час товар могли купити.
         await tx.query(`update variants set option_values=$1, sku=$2, price_uah=$3, compare_at_uah=$4, allow_backorder=$5, image_url=$6, position=$7,

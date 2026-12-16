@@ -1,4 +1,5 @@
 // Чиста логіка форми товару: спільна для браузера, сервера й тестів.
+import { withPlusSizes } from "./pricing.js";
 import { SIZES } from "./format.js";
 
 export const STATUSES = { active: "Опубліковано", draft: "Чернетка", archived: "Архів" };
@@ -45,7 +46,7 @@ export function removeOption(variants, key, value) {
 
 const text = (v, max) => String(v ?? "").trim().slice(0, max);
 const integer = (v) => (/^-?\d+$/.test(String(v ?? "").trim()) ? Number(v) : null);
-function kopiyky(v) {
+export function kopiyky(v) {
   const s = String(v ?? "").replace(/[\s ₴]/g, "").replace(",", ".");
   return /^\d+(\.\d{1,2})?$/.test(s) ? Math.round(Number(s) * 100) : null;
 }
@@ -60,14 +61,18 @@ export function validateProduct(input) {
 
   const compareAt = text(input.compareAt, 20) ? kopiyky(input.compareAt) : null;
   if (text(input.compareAt, 20) && compareAt === null) errors.push("Стара ціна має бути числом");
-  const variants = (Array.isArray(input.variants) ? input.variants : []).slice(0, 300).map((v) => {
+  const parsed = (Array.isArray(input.variants) ? input.variants : []).slice(0, 300).map((v) => {
     const color = text(v.color, 60) || null, size = text(v.size, 40) || null;
     const label = [color, size].filter(Boolean).join(" / ") || title || "товар";
-    const price = kopiyky(v.price), stock = integer(v.stock);
-    if (!price) errors.push(`Вкажіть ціну: ${label}`);
+    const stock = integer(v.stock);
     const untouched = v.stockWas !== null && v.stockWas !== undefined && String(v.stock) === String(v.stockWas);
     if (!untouched && (stock === null || stock < 0 || stock > 100000)) errors.push(`Залишок має бути цілим числом від 0: ${label}`);
-    return { id: integer(v.id), color, size, price, stock: untouched ? null : stock, backorder: Boolean(v.backorder), sku: text(v.sku, 80) || null };
+    return { id: integer(v.id), color, size, label, price: kopiyky(v.price), compareAt, stock: untouched ? null : stock, backorder: Boolean(v.backorder), sku: text(v.sku, 80) || null };
+  });
+  // XL і більші рахуються від менших розмірів (+15%): що б не стояло в їхньому полі, береться розрахована ціна.
+  const variants = withPlusSizes(parsed).map(({ label, ...v }) => {
+    if (!v.price) errors.push(`Вкажіть ціну: ${label}`);
+    return v;
   });
   if (!variants.length) errors.push("Додайте хоча б один розмір або ціну");
   if (new Set(variants.map((v) => `${v.color}|${v.size}`)).size < variants.length) errors.push("Однакові колір і розмір повторюються");
