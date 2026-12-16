@@ -96,7 +96,6 @@ export const EN = {
   "Товари": "Items",
   "Фільтри": "Filters",
   "Сортування: {name}": "Sort by: {name}",
-  "Рекомендовані": "Featured",
   "Новинки": "New in",
   "Спершу дешевші": "Price: low to high",
   "Спершу дорожчі": "Price: high to low",

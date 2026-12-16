@@ -68,7 +68,8 @@ function Editor({ loaderData: { id, form: initial, handle, products }, fetcher }
           hint="Для меню й плиток категорій, вертикальне 4:5. Без фото візьмемо фото першого товару." />
       </Card>
       <Card title={`Товари · ${form.products.length}`}>
-        <p className="hint adm-intro">Порядок тут — це порядок на сайті. Для «Бестселерів» на головній показуємо перші чотири.</p>
+        <p className="hint adm-intro">Порядок тут — це порядок на сайті. Для «Бестселерів» на головній показуємо перші чотири.
+          {id !== "new" && form.kind !== "hidden" && <> Зручніше розставляти фото: <Link to={`/admin/grid?c=${id}`} className="adm-link">сітка цієї колекції</Link>.</>}</p>
         <ProductPicker ids={form.products} known={products} onChange={(products) => set({ products })} />
       </Card>
       {id !== "new" && (

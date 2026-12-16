@@ -13,7 +13,7 @@ const CARD = `select p.id, p.handle, p.title, p.title_en,
   array(select v.option_values[array_position(p.options,'Колір')] from variants v
     where v.product_id=p.id and 'Колір' = any(p.options) group by 1 order by min(v.position)) as colors
   from products p`;
-const SORTS = { new: "p.created_at desc, p.id desc", cheap: "price, p.id", expensive: "price desc, p.id" };
+const SORTS = { cheap: "price, p.id", expensive: "price desc, p.id" };
 
 export async function getCollections() {
   const db = await getDb();
@@ -34,8 +34,9 @@ export async function getCollection(handle) {
 
 export async function getProducts({ collectionId = null, sizes = [], colors = [], seasons = [], priceMin = null, priceMax = null, inStock = false, sort = null, search = null, exclude = null, limit = 24, offset = 0 } = {}) {
   const db = await getDb();
-  const order = SORTS[sort] ?? "position, p.id desc";
-  const rows = await db.query(`select *, count(*) over()::int as total from (${CARD.replace(" from products p", ", p.created_at, coalesce(cp.position,0) as position from products p")}
+  // Без сортування — порядок з адмінки: у колекції її власний, у «Весь каталог» загальний. Ще не розставлені (нові) — першими.
+  const order = SORTS[sort] ?? "position nulls first, p.id desc";
+  const rows = await db.query(`select *, count(*) over()::int as total from (${CARD.replace(" from products p", ", case when $1::bigint is null then p.position else cp.position end as position from products p")}
       left join collection_products cp on cp.product_id=p.id and cp.collection_id=$1::bigint
       where p.status='active' and ($1::bigint is null or cp.collection_id is not null)
         and exists(select 1 from variants v where v.product_id=p.id

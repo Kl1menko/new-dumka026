@@ -20,6 +20,7 @@ export default function AdminLayout({ loaderData: { email, fittings, orders } })
           <NavLink to="/admin/orders">Замовлення{orders > 0 && <span className="adm-badge" aria-label={`нових: ${orders}`}>{orders}</span>}</NavLink>
           <NavLink to="/admin/products">Товари</NavLink>
           <NavLink to="/admin/collections">Колекції</NavLink>
+          <NavLink to="/admin/grid">Сітка</NavLink>
           <NavLink to="/admin/looks">Образи</NavLink>
           <NavLink to="/admin/stories">Історії</NavLink>
           <NavLink to="/admin/home">Головна</NavLink>
