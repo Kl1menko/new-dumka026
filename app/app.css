@@ -3746,3 +3746,138 @@ dt {
     width: 46%;
   }
 }
+
+/* Оформлення: кроки з номерами, доставка рядками, короткий підсумок угорі на телефоні. */
+.checkout-form {
+  max-width: 640px;
+}
+.checkout legend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.checkout .step {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--text);
+  border-radius: 50%;
+  font-size: 14px;
+}
+/* .form label робить усі підписи сіткою: тут потрібен рядок «кружечок — назва — ціна». */
+.checkout .choice {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  column-gap: 14px;
+  row-gap: 2px;
+  align-items: center;
+  padding: 14px 16px;
+  font-size: 15px;
+}
+.checkout .choice input {
+  grid-row: 1 / 3;
+  margin: 0;
+}
+.checkout .choice small {
+  grid-column: 2;
+}
+@media (min-width: 600px) {
+  .checkout .choice {
+    grid-template-columns: 20px 1fr auto;
+  }
+  .checkout .choice input {
+    grid-row: auto;
+  }
+  .checkout .choice small {
+    grid-column: 3;
+    text-align: right;
+  }
+}
+.checkout-peek {
+  margin-inline: -16px;
+  border-block: 1px solid var(--line);
+  background: var(--soft);
+}
+.checkout-peek summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  cursor: pointer;
+  list-style: none;
+}
+.checkout-peek summary::-webkit-details-marker {
+  display: none;
+}
+.checkout-peek summary span {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.checkout-peek[open] summary span {
+  text-decoration-color: transparent;
+}
+.checkout-peek .checkout-lines {
+  padding: 0 16px 16px;
+}
+.checkout-note summary {
+  display: inline-block;
+  padding: 6px 0;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  list-style: none;
+}
+.checkout-note summary::-webkit-details-marker {
+  display: none;
+}
+.checkout-note[open] summary {
+  margin-bottom: 10px;
+}
+.checkout-lines li {
+  grid-template-columns: 56px 1fr auto;
+}
+.checkout-lines a {
+  text-decoration: none;
+}
+.checkout-lines li > div a {
+  line-height: 1.35;
+}
+.checkout-summary .buy {
+  width: 100%;
+  min-height: 52px;
+}
+.summary ul.checkout-trust {
+  padding-top: 4px;
+}
+.checkout-trust li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.checkout-trust svg {
+  flex: none;
+}
+@media (min-width: 900px) {
+  .checkout-peek {
+    display: none;
+  }
+  .checkout-lines li {
+    grid-template-columns: 64px 1fr auto;
+  }
+}
+/* На широкому екрані форма й підсумок разом по центру, без порожньої смуги між ними. */
+@media (min-width: 900px) {
+  .checkout-page {
+    max-width: 1200px;
+    margin-inline: auto;
+  }
+  .checkout {
+    grid-template-columns: minmax(0, 640px) minmax(340px, 420px);
+    justify-content: space-between;
+    gap: 64px;
+  }
+}

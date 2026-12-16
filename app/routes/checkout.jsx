@@ -19,7 +19,7 @@ export async function loader({ request }) {
   if (!cart.lines.length) throw redirect(localPath("/cart", lang));
   const config = hutkoConfig();
   return data(
-    { lines: localize(cart.lines, lang), total: cart.total, count: cart.count, payable: Boolean(config), test: Boolean(config?.test) },
+    { lines: localize(cart.lines, lang), total: cart.total, count: cart.count, payable: Boolean(config) },
     cart.changed ? { headers: { "Set-Cookie": await writeCart(cart.items) } } : undefined,
   );
 }
@@ -84,6 +84,24 @@ function Field({ name, label, error, hint, ...props }) {
   );
 }
 
+function Lines({ lines }) {
+  const t = useT();
+  return (
+    <ul className="checkout-lines">
+      {lines.map((l) => (
+        <li key={l.id}>
+          <Link to={productPath(l.handle)} tabIndex={-1} aria-hidden="true"><Image src={l.image} sizes="72px" /></Link>
+          <div>
+            <Link to={productPath(l.handle)}>{l.title}</Link>
+            <span>{l.option_values.map((v) => t(v)).join(" / ")}{l.quantity > 1 && ` · ${l.quantity} ${t("шт.")}`}</span>
+          </div>
+          <span>{money(l.price_uah * l.quantity)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 const NOTE = {
   branch: "1–2 робочі дні на відправку. Доставку оплачуєте при отриманні.",
   postomat: "Для речей до 30 кг і невеликих коробок. Доставку оплачуєте при отриманні.",
@@ -118,13 +136,17 @@ export default function Checkout({ loaderData: d, actionData }) {
   };
 
   return (
-    <section className="wrap page">
+    <section className="wrap page checkout-page">
       <h1><T>Оформлення замовлення</T></h1>
-      {d.test && <p className="notice"><T>Тестова оплата: гроші не списуються. Картка 4444 5555 1111 6666, будь-який термін і CVV.</T></p>}
+      {/* На телефоні підсумок унизу, тож тут коротко: що й на яку суму. */}
+      <details className="checkout-peek">
+        <summary><span>{t("Ваше замовлення")} · {d.count} {t("шт.")}</span><strong>{money(d.total)}</strong></summary>
+        <Lines lines={d.lines} />
+      </details>
       <Form method="post" className="checkout" ref={form} noValidate>
         <div className="checkout-form form">
           <fieldset>
-            <legend><T>Контакти</T></legend>
+            <legend><span className="step" aria-hidden="true">1</span><T>Контакти</T></legend>
             <div className="pair">
               <Field name="first_name" label={t("Ім'я")} autoComplete="given-name" required error={errors.first_name} />
               <Field name="last_name" label={t("Прізвище")} autoComplete="family-name" required error={errors.last_name} />
@@ -136,12 +158,12 @@ export default function Checkout({ loaderData: d, actionData }) {
           </fieldset>
 
           <fieldset>
-            <legend><T>Доставка</T></legend>
+            <legend><span className="step" aria-hidden="true">2</span><T>Доставка</T></legend>
             <div className="choices" role="radiogroup" aria-label={t("Спосіб доставки")}>
               {Object.entries(DELIVERY).map(([key, name]) => (
                 <label key={key} className="choice">
                   <input type="radio" name="delivery" value={key} checked={method === key} onChange={() => pickMethod(key)} />
-                  <span>{t(name)}<small>{t(COST[key])}</small></span>
+                  <span>{t(name)}</span><small>{t(COST[key])}</small>
                 </label>
               ))}
             </div>
@@ -192,27 +214,16 @@ export default function Checkout({ loaderData: d, actionData }) {
             {errors.delivery && <p className="error">{t(errors.delivery)}</p>}
           </fieldset>
 
-          <fieldset>
-            <legend><T>Коментар</T></legend>
-            <label><T>Побажання до замовлення (необов'язково)</T><textarea name="note" rows="3" maxLength="1000" /></label>
-          </fieldset>
+          <details className="checkout-note">
+            <summary><T>Додати коментар до замовлення</T></summary>
+            <label><span className="sr-only"><T>Коментар</T></span><textarea name="note" rows="3" maxLength="1000" placeholder={t("Побажання до замовлення (необов'язково)")} /></label>
+          </details>
           <div className="trap" aria-hidden="true"><input name="website" tabIndex={-1} autoComplete="off" /></div>
         </div>
 
         <aside className="summary checkout-summary" aria-label={t("Ваше замовлення")}>
           <h2><T>Ваше замовлення</T></h2>
-          <ul className="checkout-lines">
-            {d.lines.map((l) => (
-              <li key={l.id}>
-                <Link to={productPath(l.handle)} tabIndex={-1} aria-hidden="true"><Image src={l.image} sizes="64px" /></Link>
-                <div>
-                  <Link to={productPath(l.handle)}>{l.title}</Link>
-                  <span>{l.option_values.map((v) => t(v)).join(" / ")}{l.quantity > 1 && ` · ${l.quantity} ${t("шт.")}`}</span>
-                </div>
-                <span>{money(l.price_uah * l.quantity)}</span>
-              </li>
-            ))}
-          </ul>
+          <Lines lines={d.lines} />
           <p><span>{t("Товари, {n} шт.", { n: d.count })}</span><span>{money(d.total)}</span></p>
           <p><span><T>Доставка</T></span><span>{t(COST[method])}</span></p>
           <p className="total"><span><T>До оплати</T></span><strong>{money(d.total)}</strong></p>
@@ -221,8 +232,8 @@ export default function Checkout({ loaderData: d, actionData }) {
             {busy ? t("Переходимо до оплати…") : t("Оплатити {total}", { total: money(d.total) })}
           </button>
           {!d.payable && <p className="error"><T>Оплата тимчасово недоступна. Напишіть нам або спробуйте пізніше.</T></p>}
-          <ul>
-            <li><T>Оплата карткою на захищеній сторінці Hutko</T></li>
+          <ul className="checkout-trust">
+            <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="1.5" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" /></svg><T>Оплата карткою на захищеній сторінці Hutko</T></li>
             <li><T>Обмін протягом 14 днів</T></li>
             <li><Link to="/cart"><T>Змінити кошик</T></Link></li>
           </ul>

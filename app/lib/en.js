@@ -265,7 +265,7 @@ export const EN = {
   "Переходимо до оплати…": "Opening payment…",
   "Оплата карткою на захищеній сторінці Hutko": "Card payment on the secure Hutko page",
   "Змінити кошик": "Edit bag",
-  "Тестова оплата: гроші не списуються. Картка 4444 5555 1111 6666, будь-який термін і CVV.": "Test payment: no money is charged. Card 4444 5555 1111 6666, any expiry date and CVV.",
+  "Додати коментар до замовлення": "Add a note to your order",
   "У цей населений пункт кур'єр Нової пошти не доїжджає. Оберіть відділення або поштомат.": "Nova Poshta couriers don't deliver to this town. Please choose a branch or a parcel locker.",
   "Шукаємо…": "Searching…",
   "Нова пошта не відповідає. Спробуйте ще раз за хвилину.": "Nova Poshta isn't responding. Please try again in a minute.",
