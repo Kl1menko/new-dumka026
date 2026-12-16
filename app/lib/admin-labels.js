@@ -5,3 +5,6 @@ export const KINDS = { category: "Категорія", season: "Сезонна �
 export const FITTING_STATUSES = { new: "Нові", confirmed: "Підтверджені", done: "Відбулися", cancelled: "Скасовані" };
 // Скільки речей може бути в образі (блок «Зберіть образ»).
 export const MAX_LOOK_ITEMS = 6;
+// Статуси оплаченого замовлення. Неоплачені живуть окремо: payment_status pending/failed.
+export const ORDER_STATUSES = { new: "Нові", confirmed: "В роботі", shipped: "Відправлені", completed: "Виконані", cancelled: "Скасовані" };
+

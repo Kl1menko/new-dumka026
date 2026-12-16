@@ -3,6 +3,7 @@ import { getDb } from "../lib/db.server.js";
 import { getProduct } from "../lib/catalog.server.js";
 import { langOf, localize, localPath, pageT } from "../lib/i18n.js";
 import { todayInKyiv, validateFitting } from "../lib/fitting.js";
+import { escapeHtml, notify } from "../lib/telegram.server.js";
 import { T, useT } from "../components/i18n.jsx";
 
 export async function loader({ request }) {
@@ -22,6 +23,9 @@ export async function action({ request }) {
   const db = await getDb();
   await db.query("insert into fitting_requests (name, phone, preferred_date, note) values ($1,$2,$3,$4)",
     [value.name, value.phone, value.date, value.note]);
+  const date = new Date(`${value.date}T12:00:00`).toLocaleDateString("uk-UA", { weekday: "long", day: "numeric", month: "long" });
+  await notify([`📅 <b>Запис на примірку</b>, ${date}`, `👤 ${escapeHtml(value.name)}, ${escapeHtml(value.phone)}`, ...(value.note ? [`💬 ${escapeHtml(value.note)}`] : []),
+    "", `<a href="${new URL(request.url).origin}/admin/fittings">Відкрити в адмінці</a>`].join("\n"));
   return done();
 }
 

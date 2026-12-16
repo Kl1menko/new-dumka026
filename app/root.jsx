@@ -42,6 +42,8 @@ export async function loader({ request }) {
 // (додали в кошик, сердечко) або коли змінилася мова. Інакше кожен клік робив би ще чотири запити до бази.
 export function shouldRevalidate({ currentUrl, nextUrl, formMethod, defaultShouldRevalidate }) {
   if (formMethod && formMethod !== "GET") return defaultShouldRevalidate;
+  // Сторінка замовлення сама оновлюється, поки чекає оплату: після оплати кошик у шапці має стати порожнім.
+  if (/^(\/en)?\/checkout\/[0-9a-f-]{36}$/.test(nextUrl.pathname) && currentUrl.pathname === nextUrl.pathname) return true;
   return langOf(currentUrl.pathname) !== langOf(nextUrl.pathname);
 }
 

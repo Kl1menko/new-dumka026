@@ -8,7 +8,7 @@ import { MEASURES } from "../app/lib/sizes.js";
 import { validateProduct } from "../app/lib/product-form.js";
 
 test("кожна фраза магазину є в англійському словнику", () => {
-  const files = ["app/root.jsx", "app/lib/fitting.js", ...["app/components", "app/routes"].flatMap((dir) => readdirSync(dir).filter((f) => f.endsWith(".jsx")).map((f) => `${dir}/${f}`))];
+  const files = ["app/root.jsx", "app/lib/fitting.js", "app/lib/checkout.js", ...["app/components", "app/routes"].flatMap((dir) => readdirSync(dir).filter((f) => f.endsWith(".jsx")).map((f) => `${dir}/${f}`))];
   const missing = new Set();
   for (const file of files) {
     // Коментарі прибираємо, решта кирилиці в лапках чи між тегами має бути ключем словника.
@@ -19,7 +19,7 @@ test("кожна фраза магазину є в англійському сл
   for (const text of [...Object.values(SORTS), ...Object.values(PRICES), ...MEASURES.map(([, name]) => name)]) {
     if (/[а-яіїєґ]/i.test(text) && !EN[text]) missing.add(text);
   }
-  const known = [/ui\.jsx: [а-яіїєґ -]+$/, /footer\.jsx: https/, /home\.jsx: Колекц/, /(header|filters)\.jsx: (Українська|UA)/, /search\.jsx: товар/];
+  const known = [/ui\.jsx: [а-яіїєґ -]+$/, /fitting\.jsx: Відкрити в адмінці/, /footer\.jsx: https/, /home\.jsx: Колекц/, /(header|filters)\.jsx: (Українська|UA)/, /search\.jsx: товар/];
   assert.deepEqual([...missing].filter((m) => !known.some((k) => k.test(m))), []);
 });
 

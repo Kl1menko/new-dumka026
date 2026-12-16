@@ -7,6 +7,18 @@ const cookie = createCookie("dumka_cart", {
   secure: process.env.NODE_ENV === "production",
 });
 
+// Останнє неоплачене замовлення цього браузера: якщо покупниця повернеться й оформить знову,
+// її ж старий резерв не має заважати новому замовленню.
+const pending = createCookie("dumka_order", {
+  path: "/", httpOnly: true, sameSite: "lax", maxAge: 60 * 60,
+  secure: process.env.NODE_ENV === "production",
+});
+export const readPendingOrder = async (request) => {
+  const value = await pending.parse(request.headers.get("Cookie"));
+  return typeof value === "string" ? value : null;
+};
+export const writePendingOrder = (publicId) => pending.serialize(publicId);
+
 export const readCart = async (request) => parseCart(await cookie.parse(request.headers.get("Cookie")));
 export const writeCart = (cart) => cookie.serialize(cart);
 

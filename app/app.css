@@ -3300,3 +3300,328 @@ dt {
     display: none;
   }
 }
+
+/* Оформлення замовлення. Спершу телефон: одна колонка, підсумок і кнопка оплати внизу. */
+.checkout {
+  display: grid;
+  gap: 40px;
+  align-items: start;
+}
+.checkout-form {
+  max-width: none;
+  gap: 36px;
+}
+.checkout fieldset {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+.checkout legend {
+  padding: 0;
+  margin-bottom: 18px;
+  font-size: var(--h2);
+}
+.checkout .hint {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.pair {
+  display: grid;
+  gap: 18px;
+}
+.choices {
+  display: grid;
+  border: 1px solid var(--line);
+}
+.choice {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 16px;
+  cursor: pointer;
+}
+.choice + .choice {
+  border-top: 1px solid var(--line);
+}
+.choice:has(:checked) {
+  background: var(--soft);
+}
+.choice input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  accent-color: var(--text);
+}
+.choice span {
+  display: grid;
+  gap: 2px;
+  font-size: 15px;
+}
+.choice small {
+  font-size: 13px;
+  color: var(--muted);
+}
+.combo {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+}
+.combo input {
+  font: inherit;
+  font-size: 16px;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #8a8a8a;
+  border-radius: 0;
+  background: #fff;
+}
+.combo input:disabled {
+  border-color: var(--line);
+  background: var(--soft);
+}
+.combo [aria-invalid="true"] {
+  border-color: #a30d12;
+}
+.combo-list {
+  position: absolute;
+  z-index: 20;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: min(320px, 50svh);
+  overflow-y: auto;
+  margin: -1px 0 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--text);
+  background: #fff;
+}
+.combo-list li {
+  display: grid;
+  gap: 2px;
+  padding: 12px;
+  font-size: 15px;
+  cursor: pointer;
+}
+.combo-list [aria-selected="true"] {
+  background: var(--soft);
+}
+.combo-list li span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.combo-list .combo-note {
+  color: var(--muted);
+  cursor: default;
+}
+/* 16 px у полях: інакше iPhone збільшує сторінку, коли торкаєшся поля. */
+.checkout input,
+.checkout textarea {
+  font-size: 16px;
+}
+.checkout-summary {
+  position: static;
+  margin-inline: -16px;
+  padding: 24px 16px;
+}
+.checkout-summary h2 {
+  font-size: var(--h2);
+}
+.checkout-lines {
+  display: grid;
+  gap: 14px;
+  padding: 0;
+  list-style: none;
+}
+.checkout-lines li {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  gap: 14px;
+  align-items: start;
+  font-size: 14px;
+}
+.checkout-lines li > div {
+  display: grid;
+  gap: 4px;
+}
+.checkout-lines li > div span {
+  color: var(--muted);
+}
+.summary ul.checkout-lines {
+  padding: 0 0 6px;
+  color: inherit;
+}
+.checkout-summary .error {
+  color: #a30d12;
+}
+/* Сторінка після оплати: стан, що далі, підсумок. */
+.order {
+  max-width: 1180px;
+}
+.order-head {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+.order-mark {
+  margin-bottom: 14px;
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.order-mark path {
+  stroke-width: 1.4;
+}
+.order-mark-stop {
+  stroke: #a30d12;
+}
+.order-number {
+  font-size: 14px;
+  color: var(--muted);
+}
+.order-head h1 {
+  font-size: clamp(2rem, 3.4vw, 3rem);
+  line-height: 1.1;
+}
+.order-lead {
+  max-width: 34em;
+  color: var(--muted);
+}
+.order .page > * + *,
+.order > * + * {
+  margin-top: 40px;
+}
+.order-body {
+  display: grid;
+  gap: 40px;
+  align-items: start;
+}
+.order-main {
+  display: grid;
+  gap: 40px;
+}
+.order-main h2,
+.order-summary h2 {
+  margin-bottom: 20px;
+  font-size: var(--h2);
+}
+.order-steps {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+.order-steps li {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 0 0 24px 32px;
+}
+/* Кружечок кроку й тонка лінія до наступного. */
+.order-steps li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 5px;
+  width: 13px;
+  height: 13px;
+  border: 1px solid var(--text);
+  border-radius: 50%;
+  background: #fff;
+}
+.order-steps li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 22px;
+  bottom: 2px;
+  width: 1px;
+  background: var(--line);
+}
+.order-steps li.done::before {
+  background: var(--text);
+}
+.order-steps li:last-child {
+  padding-bottom: 0;
+}
+.order-steps small {
+  font-size: 14px;
+  color: var(--muted);
+}
+.order-facts {
+  display: grid;
+  gap: 24px;
+  padding-top: 32px;
+  font-size: inherit;
+  border-top: 1px solid var(--line);
+}
+/* Підпис над значенням, без загального вигляду характеристик товару. */
+.order-facts > div {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  justify-content: start;
+  text-align: left;
+}
+.order-facts dt {
+  font-size: 14px;
+  color: var(--muted);
+}
+.order-facts dd {
+  margin: 0;
+  line-height: 1.6;
+}
+.order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  align-items: center;
+}
+@media (max-width: 599px) {
+  .order-actions .button,
+  .order-actions form {
+    width: 100%;
+  }
+  .order-actions form .button {
+    width: 100%;
+  }
+}
+.order-summary {
+  position: static;
+  margin-inline: -16px;
+  padding: 24px 16px;
+}
+@media (min-width: 600px) {
+  .pair {
+    grid-template-columns: 1fr 1fr;
+  }
+  .order-facts {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 900px) {
+  .checkout {
+    grid-template-columns: 1fr minmax(340px, 440px);
+    gap: clamp(40px, 6vw, 100px);
+  }
+  .checkout-summary {
+    position: sticky;
+    margin-inline: 0;
+    padding: 28px;
+  }
+  .order-body {
+    grid-template-columns: 1fr minmax(340px, 440px);
+    gap: clamp(40px, 6vw, 100px);
+  }
+  .order-summary {
+    position: sticky;
+    margin-inline: 0;
+    padding: 28px;
+  }
+}
