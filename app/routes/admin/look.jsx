@@ -66,7 +66,7 @@ function Editor({ loaderData: { id, form: initial, products, onHome }, fetcher }
       </Card>
       <Card title={`Речі · ${form.products.length}`}>
         <p className="hint adm-intro">Від двох до {MAX_LOOK_ITEMS} речей, у порядку, як на сайті. Якщо хоч одна закінчиться або буде знята з продажу, образ тимчасово сховається сам.</p>
-        <ProductPicker ids={form.products} known={products} onChange={(list) => set({ products: list })} />
+        <ProductPicker ids={form.products} known={products} max={MAX_LOOK_ITEMS} onChange={(list) => set({ products: list })} />
       </Card>
       {id !== "new" && (
         <p><button type="button" className="adm-link adm-danger" onClick={() => window.confirm(`Видалити образ «${initial.title}»? Товари лишаться.`) && submit({ delete: true })}>Видалити образ</button></p>

@@ -3,12 +3,15 @@ import { colorsOf, htmlToText, sizesOf, slugify, STATUSES } from "./product-form
 
 export const PER_PAGE = 30;
 
-export async function listProducts({ search = "", status = "", page = 1 }) {
+// collection — id колекції: каталог у вікні вибору товарів показує лише її речі.
+export async function listProducts({ search = "", status = "", page = 1, collection = null }) {
   const db = await getDb();
   const known = Object.hasOwn(STATUSES, status) ? status : null;
   const terms = search.toLowerCase().split(/\s+/).filter(Boolean).slice(0, 8);
+  const inCollection = Number.isSafeInteger(collection) && collection > 0
+    ? `and exists(select 1 from collection_products cp where cp.product_id=p.id and cp.collection_id=${collection})` : "";
   const match = `not exists(select 1 from unnest($1::text[]) t where strpos(lower(p.title || ' ' || p.handle || ' ' ||
-    coalesce((select string_agg(v.sku, ' ') from variants v where v.product_id=p.id), '')), t) = 0)`;
+    coalesce((select string_agg(v.sku, ' ') from variants v where v.product_id=p.id), '')), t) = 0) ${inCollection}`;
   const [rows, counts] = await Promise.all([
     db.query(`select p.id, p.handle, p.title, p.status,
         (select url from product_images i where i.product_id=p.id order by position, id limit 1) as image,
