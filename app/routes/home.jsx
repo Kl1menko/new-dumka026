@@ -3,7 +3,7 @@ import { Hero, Media } from "../components/hero.jsx";
 import { Look } from "../components/look.jsx";
 import { Image, ProductGrid, Rail } from "../components/ui.jsx";
 import { getCollection, getCollections, getLook, getPage, getProducts } from "../lib/catalog.server.js";
-import { collectionPath } from "../lib/format.js";
+import { collectionPath, imageUrl } from "../lib/format.js";
 import { normalizeSection } from "../lib/home.js";
 import { directionsUrl, parsePoint } from "../lib/map.js";
 import { ShowroomMap } from "../components/showroom-map.jsx";
@@ -88,6 +88,26 @@ const blocks = {
           {point && <a className="showroom-route" href={directionsUrl(point)} target="_blank" rel="noreferrer"><T>Прокласти маршрут</T></a>}
         </div>
         {point && <ShowroomMap point={point} label="DUMKA" />}
+      </section>
+    );
+  },
+  // Медіа про нас: логотип видання й заголовок статті, посилання відкривається в новій вкладці.
+  press: function Press(s) {
+    const t = useT();
+    return s.items.length > 0 && (
+      <section className="block wrap press">
+        <header className="block-head"><h2>{s.title}</h2></header>
+        <ul className="press-list">
+          {s.items.map((x) => (
+            <li key={x.url}>
+              <a href={x.url} target="_blank" rel="noopener">
+                <span className="press-logo"><img src={imageUrl(x.logo, 480)} alt={x.name} loading="lazy" /></span>
+                <span className="press-title">{x.title}</span>
+                <span className="press-more">{t("Читати статтю")}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </section>
     );
   },

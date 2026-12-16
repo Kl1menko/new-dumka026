@@ -3679,3 +3679,70 @@ dt {
     padding: 28px;
   }
 }
+
+/* Медіа про нас: на телефоні рядки «логотип — заголовок», на ПК три колонки. */
+.press-list {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+.press-list a {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  grid-template-rows: 1fr auto;
+  column-gap: 16px;
+  row-gap: 6px;
+  align-items: start;
+  height: 100%;
+  padding: 12px;
+  border: 1px solid var(--line);
+  transition: border-color 0.2s;
+}
+.press-list a:hover {
+  border-color: var(--text);
+}
+.press-logo {
+  grid-row: 1 / 3;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: #fff;
+}
+.press-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.press-title {
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.press-more {
+  font-size: 14px;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (min-width: 900px) {
+  .press-list {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .press-list a {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr auto;
+    row-gap: 14px;
+    padding: 0 0 20px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .press-logo {
+    grid-row: auto;
+    aspect-ratio: 2 / 1;
+    border: 1px solid var(--line);
+  }
+  .press-logo img {
+    width: 46%;
+  }
+}

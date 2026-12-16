@@ -13,8 +13,12 @@ export const TONES = { light: "Темний текст", dark: "Білий те�
 export const LAYOUTS = { split: "Фото ліворуч", "split-reverse": "Фото праворуч", wide: "На всю ширину" };
 export const SECTION_NAMES = {
   hero: "Слайдер на першому екрані", bestsellers: "Добірка товарів", collection: "Банер колекції",
-  look: "Образ", collections: "Категорії", story: "Про бренд", showroom: "Шоурум",
+  look: "Образ", collections: "Категорії", story: "Про бренд", showroom: "Шоурум", press: "Медіа про нас",
 };
+export const MAX_PRESS = 12;
+// Логотип видання: завантажений в адмінці або один із тих, що лежать у public/press.
+export const isLogo = (v) => isPhoto(v) || /^\/press\/[\w.-]+\.(jpg|jpeg|png|webp|svg)$/.test(v);
+export const pressItemOf = (x = {}) => ({ logo: "", name: "", title: "", title_en: "", url: "", ...x });
 
 export const alignName = (align) => {
   const [y, x] = align.split("-");
@@ -141,6 +145,22 @@ export function validateHome(input, current, handles, looks = null) {
       if (!block.title) errors.push("Шоурум: вкажіть заголовок");
       if (!block.image || !isPhoto(block.image)) errors.push("Шоурум: додайте фото");
       if (block.button && !isLink(block.link)) errors.push("Шоурум: кнопка веде на неправильну адресу");
+      return block;
+    }
+    if (s?.type === "press") {
+      const items = (Array.isArray(s.items) ? s.items : []).slice(0, MAX_PRESS).map((x, j) => {
+        const item = { logo: text(x?.logo, 1000), name: text(x?.name, 80), title: text(x?.title, 200), title_en: text(x?.title_en, 200), url: text(x?.url, 1000) };
+        const label = `Медіа «${item.name || j + 1}»`;
+        if (!item.logo || !isLogo(item.logo)) errors.push(`${label}: додайте логотип`);
+        if (!item.name) errors.push(`${label}: вкажіть назву видання`);
+        if (!item.title) errors.push(`${label}: вкажіть заголовок статті`);
+        // Деякі видання досі без https (fashionweek.ua), тож приймаємо й http.
+        if (!/^https?:\/\/[^\s"'<>\\]+$/.test(item.url)) errors.push(`${label}: посилання на статтю має починатися з https:// або http://`);
+        return item;
+      });
+      const block = { type: "press", title: text(s.title, 120), title_en: text(s.title_en, 120), items };
+      if (!block.title) errors.push("Медіа про нас: вкажіть заголовок");
+      if (!items.length) errors.push("Медіа про нас: додайте хоча б одну статтю");
       return block;
     }
     if (!s || !known.has(canon(s))) errors.push(`Блок ${i + 1} не вдалося розпізнати. Оновіть сторінку.`);

@@ -7,7 +7,7 @@ import { useUnsavedGuard } from "../../components/admin/unsaved.js";
 import { requireAdmin } from "../../lib/admin-auth.server.js";
 import { getHomeForm, saveHome } from "../../lib/admin-pages.server.js";
 import { collectionPath, imageUrl, videoUrl } from "../../lib/format.js";
-import { ALIGNS, alignName, bannerOf, LAYOUTS, MAX_SLIDES, SECTION_NAMES, SHOWROOM_POINT, slideOf, TONES, Y } from "../../lib/home.js";
+import { ALIGNS, alignName, bannerOf, LAYOUTS, MAX_PRESS, MAX_SLIDES, pressItemOf, SECTION_NAMES, SHOWROOM_POINT, slideOf, TONES, Y } from "../../lib/home.js";
 import { parsePoint } from "../../lib/map.js";
 import { translator } from "../../lib/i18n.js";
 
@@ -356,6 +356,43 @@ function TextEditor({ block: s, set, upload, collections }) {
   );
 }
 
+// «Медіа про нас»: статті про бренд. Логотип видання, назва, заголовок статті й посилання.
+function PressEditor({ block: s, set, upload }) {
+  const items = s.items ?? [];
+  const setItem = (j, changes) => set({ items: items.map((x, k) => (k === j ? { ...x, ...changes } : x)) });
+  return (
+    <>
+      <div className="adm-fields"><TitleField value={s.title} onChange={(title) => set({ title })} placeholder="Медіа про нас" /></div>
+      <English value={s} fields={[["title", "Заголовок"]]} onChange={set} />
+      <ol className="adm-press">
+        {items.map((x, j) => {
+          const name = x.name || `Стаття ${j + 1}`;
+          return (
+            <li key={j} className="adm-sub">
+              <div className="adm-text-block">
+                <ImageField label="Логотип" hint="Квадратний, темний на білому." ratio="1/1" value={x.logo} onChange={(logo) => setItem(j, { logo })} upload={upload} optional={false} />
+                <div className="adm-fields">
+                  <label>Видання<input value={x.name} onChange={(e) => setItem(j, { name: e.target.value })} maxLength="80" placeholder="Harper's Bazaar UA" required /></label>
+                  <label>Заголовок статті<input value={x.title} onChange={(e) => setItem(j, { title: e.target.value })} maxLength="200" required /></label>
+                  <label>Заголовок англійською<input lang="en" value={x.title_en} onChange={(e) => setItem(j, { title_en: e.target.value })} maxLength="200" placeholder="Порожньо — сайт перекладе сам" /></label>
+                  <label>Посилання на статтю<input type="url" inputMode="url" value={x.url} onChange={(e) => setItem(j, { url: e.target.value.trim() })} maxLength="1000" placeholder="https://" required /></label>
+                  {/^https?:\/\//.test(x.url) && <a className="adm-link" href={x.url} target="_blank" rel="noreferrer">Відкрити статтю</a>}
+                </div>
+              </div>
+              <div className="adm-row-tools">
+                <button type="button" className="adm-link" onClick={() => set({ items: move(items, j, j - 1) })} disabled={j === 0}>Раніше</button>
+                <button type="button" className="adm-link" onClick={() => set({ items: move(items, j, j + 1) })} disabled={j === items.length - 1}>Пізніше</button>
+                <button type="button" className="adm-link adm-danger" onClick={() => window.confirm(`Прибрати «${name}»?`) && set({ items: items.filter((_, k) => k !== j) })}>Прибрати</button>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+      {items.length < MAX_PRESS && <button type="button" className="button adm-add" onClick={() => set({ items: [...items, pressItemOf()] })}>Додати статтю</button>}
+    </>
+  );
+}
+
 const NEW_BLOCKS = {
   collection: () => bannerOf(),
   bestsellers: () => ({ type: "bestsellers", title: "", title_en: "", collection: "" }),
@@ -363,6 +400,7 @@ const NEW_BLOCKS = {
   collections: () => ({ type: "collections", title: "Категорії", title_en: "", handles: [] }),
   story: () => ({ type: "story", title: "", title_en: "", image: "", paragraphs: [], paragraphs_en: [] }),
   showroom: () => ({ type: "showroom", title: "", title_en: "", image: "", lines: [], lines_en: [], button: "Записатися на примірку", button_en: "", link: "/fitting", map: SHOWROOM_POINT }),
+  press: () => ({ type: "press", title: "Медіа про нас", title_en: "Press highlights", items: [pressItemOf()] }),
 };
 // Банерів і добірок може бути кілька, решта блоків — по одному.
 const MANY = new Set(["collection", "bestsellers"]);
@@ -374,6 +412,7 @@ const summaryOf = (s, picks, known) => {
     return { image: known.find((p) => p.id === ids[0])?.image, note: `${s.title || "Без заголовка"}${picks[s.collection] ? ` · ${ids.length} товарів` : ""}` };
   }
   if (s.type === "collections") return { note: `${s.title} · ${s.handles.length} плиток` };
+  if (s.type === "press") return { image: s.items?.[0]?.logo, note: `${s.title} · статей: ${s.items?.length ?? 0}` };
   return { image: s.image, note: s.title || "Без заголовка" };
 };
 
@@ -442,6 +481,7 @@ function Editor({ loaderData: { sections: initial, collections, looks, picks: in
           : s.type === "collections" ? <TilesEditor {...props} />
           : s.type === "look" ? <LookEditor {...props} looks={looks} />
           : s.type === "story" || s.type === "showroom" ? <TextEditor {...props} />
+          : s.type === "press" ? <PressEditor {...props} />
           : null;
         const { image, note } = body ? summaryOf(s, picks, known) : { note: s.title };
         return (

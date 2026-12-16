@@ -156,6 +156,7 @@ export const EN = {
   "Додати в обране: {title}": "Add to wishlist: {title}",
   "Прибрати з обраного: {title}": "Remove from wishlist: {title}",
   "Очистити список": "Clear list",
+  "Читати статтю": "Read the article",
   "Список очищено": "List cleared",
   "Повернути товари": "Undo",
   "Ви ще нічого не зберегли": "Nothing saved yet",
