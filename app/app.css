@@ -1438,10 +1438,22 @@ s {
   position: absolute;
   left: 10px;
   top: 10px;
+  /* Праворуч сердечко: мітка не має на нього налазити. */
+  max-width: calc(100% - 60px);
   padding: 4px 10px;
   border: 1px solid var(--text);
   background: #fff;
   font-size: 12px;
+  line-height: 1.3;
+}
+@media (max-width: 599px) {
+  .badge {
+    left: 8px;
+    top: 8px;
+    max-width: calc(100% - 54px);
+    padding: 3px 7px;
+    font-size: 11px;
+  }
 }
 .showroom {
   display: grid;
@@ -2596,8 +2608,50 @@ dt {
   flex: none;
   margin: -6px -11px 0 0;
 }
-.wish-note {
-  margin: -8px 0 28px;
+/* Обране: заголовок з очищенням праворуч, тихий порожній стан. */
+.wish-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+.wish-head .text-link,
+.wish-empty .text-link {
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.wish-head .wish-clear {
+  flex: none;
+  padding: 12px 0;
+  color: var(--muted);
+  transition: color 0.2s;
+}
+.wish-head .wish-clear:hover {
+  color: var(--text);
+}
+.wish-empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  max-width: 420px;
+  margin-inline: auto;
+  padding: 40px 0 24px;
+  text-align: center;
+}
+.wish-empty svg {
+  margin-bottom: 6px;
+  color: var(--muted);
+}
+.wish-empty-title {
+  font-size: 20px;
+}
+.wish-empty .text-link {
+  padding: 4px 0 8px;
+}
+.wish-empty .button {
+  margin-top: 14px;
 }
 
 /* Швидке додавання: короткий лист знизу на телефоні, панель праворуч на ПК. */
