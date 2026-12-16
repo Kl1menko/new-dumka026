@@ -1,7 +1,7 @@
 import { Form } from "react-router";
 import { CategoryChips, resultsText } from "../components/search.jsx";
 import { ProductGrid } from "../components/ui.jsx";
-import { getCollection, getCollections, getProducts } from "../lib/catalog.server.js";
+import { getCollections, getPopular, getProducts } from "../lib/catalog.server.js";
 import { langOf, localize, pageT } from "../lib/i18n.js";
 import { fixLayout, searchTerms, toUkrainian } from "../lib/search.js";
 import { T, useT } from "../components/i18n.jsx";
@@ -17,9 +17,8 @@ async function find(text) {
 export async function loader({ request }) {
   const q = (new URL(request.url).searchParams.get("q") ?? "").trim().slice(0, 100);
   const lang = langOf(new URL(request.url).pathname);
-  const [collections, best] = await Promise.all([getCollections(), getCollection("bestsellers")]);
+  const [collections, popular] = await Promise.all([getCollections(), getPopular()]);
   const all = localize(collections, lang);
-  const popular = (await getProducts({ collectionId: best?.id ?? null, limit: 4 })).products;
   let products = searchTerms(q).length ? await find(q) : [];
   let used = q;
   if (q && !products.length && fixLayout(q) !== q.toLowerCase()) {

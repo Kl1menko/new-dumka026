@@ -41,7 +41,7 @@ export function SearchDrawer({ categories }) {
   const data = fetcher.data;
   const pending = text !== (data?.q ?? "") || fetcher.state !== "idle";
   const found = text && data?.q ? data.products : [];
-  const items = found.length ? found.slice(0, LIMIT) : data?.popular ?? [];
+  const items = (found.length ? found : data?.popular ?? []).slice(0, LIMIT);
   const nothing = text && !pending && !found.length;
   const matched = text && data?.q ? data.collections : [];
 

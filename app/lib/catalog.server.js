@@ -1,6 +1,7 @@
 import { getDb } from "./db.server.js";
 import { SIZES } from "./format.js";
 import { findRelated, findSeries } from "./series.js";
+import { popularIds } from "./admin-search.server.js";
 
 const CARD = `select p.id, p.handle, p.title, p.title_en,
   (select min(price_uah) from variants v where v.product_id=p.id) as price,
@@ -149,4 +150,14 @@ export async function getLook(handle) {
 export async function getPage(slug) {
   const db = await getDb();
   return (await db.query("select title, sections from pages where slug=$1 and published", [slug]))[0];
+}
+
+// «Популярне» в пошуку: вибране в адмінці (лише те, що можна купити), а якщо там порожньо — перші бестселери.
+export async function getPopular() {
+  const db = await getDb();
+  const [page] = await db.query("select sections from pages where slug='search'");
+  const picked = (await getCards(popularIds(page?.sections))).filter((p) => p.available);
+  if (picked.length) return picked;
+  const best = await getCollection("bestsellers");
+  return (await getProducts({ collectionId: best?.id ?? null, limit: 4 })).products;
 }

@@ -8,3 +8,5 @@ export const MAX_LOOK_ITEMS = 6;
 // Статуси оплаченого замовлення. Неоплачені живуть окремо: payment_status pending/failed.
 export const ORDER_STATUSES = { new: "Нові", confirmed: "В роботі", shipped: "Відправлені", completed: "Виконані", cancelled: "Скасовані" };
 
+// Скільки товарів можна поставити в «Популярне» в пошуку.
+export const MAX_POPULAR = 8;

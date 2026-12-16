@@ -40,6 +40,7 @@ export default [
     route("admin/collections", "routes/admin/collections.jsx"),
     route("admin/collections/:id", "routes/admin/collection.jsx"),
     route("admin/product-search", "routes/admin/product-search.js"),
+    route("admin/search", "routes/admin/search.jsx"),
     route("admin/fittings", "routes/admin/fittings.jsx"),
     route("admin/orders", "routes/admin/orders.jsx"),
     route("admin/stories", "routes/admin/stories.jsx"),
